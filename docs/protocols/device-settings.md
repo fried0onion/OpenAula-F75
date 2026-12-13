@@ -42,8 +42,8 @@ at offset 7; the current service normalizes to the 128-byte block internally.
   wireless link.
 - **Rotary knob mode** (`offset 26`) — Volume/Media or Lighting/RGB. The
   physical long-press (~3 s) still toggles the mode independently.
-- **Knob mode and sleep timer refresh** — `Fetch` in the Overview Device
-  Settings card re-reads the block. It does not stop diagnostics capture.
+- **Knob mode and sleep timer refresh** — `Fetch current values` on the
+  Settings page re-reads the block. It does not stop diagnostics capture.
   Changing a control writes it immediately.
 
 ## Settings read but not exposed

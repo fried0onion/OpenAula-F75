@@ -47,7 +47,7 @@ const DARK: Palette = {
 };
 
 // The black-and-yellow AULA F75 shown in the product photography. Used on
-// every page except the Lighting tab, where live LED colours take over.
+// every page except the Lighting section, where live LED colours take over.
 const PRODUCT: Palette = {
   plateTop: '#23252b',
   plateBottom: '#0b0c0f',

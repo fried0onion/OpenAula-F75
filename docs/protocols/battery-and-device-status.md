@@ -356,8 +356,8 @@ command is known to work.**
 
 Consequence for wording: in wired mode the app can honestly say **"USB power /
 wired"**, but "Charging" is an assumption (the pack could already be full). The
-Overview subtext already says "USB power · percentage not reported in wired
-mode"; the headline icon/text says "Charging".
+Overview battery card says "USB power. Percentage is not reported in wired
+mode."; the header status pill shows "Charging".
 
 ---
 
@@ -447,7 +447,7 @@ not a bug in the app.
 | Wired stub | `WiredTransport.readBattery()` → `{ level: null, charging: true }` |
 | Controller state | `src/services/webhid.ts` (`battery`, `batteryCharging`) |
 | Polling | `webhid.startBatteryPolling()` — 60 s, wireless only |
-| UI | `src/components/Overview.tsx`, `src/components/Sidebar.tsx` |
+| UI | `src/pages/OverviewPage.tsx` (battery card), `src/components/Header.tsx` (status pill) |
 | Command constants | `CMD` in `transport.ts` (`GET_STATUS: 0x4a`) |
 
 ### 7.2 Receiver implementation
@@ -659,7 +659,7 @@ In-repo sources:
   `DongleTransport.readBattery`, `build`/`recv`/`readAll`.
 - `src/services/webhid.ts` — battery state, `refreshBattery`,
   `startBatteryPolling` (60 s, wireless only).
-- `src/components/Overview.tsx` — battery card and wording.
-- `src/components/Sidebar.tsx` — compact battery line.
+- `src/pages/OverviewPage.tsx` — battery card and wording.
+- `src/components/Header.tsx` — battery/charging status pill.
 - `tests/protocol.test.ts` — existing transport tests (no battery coverage).
 - `README.md` — "Battery Reporting" and the link capability matrix.

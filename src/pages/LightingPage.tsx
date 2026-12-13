@@ -157,7 +157,7 @@ export const LightingPage: React.FC<LightingPageProps> = ({ isConnected, linkKin
         {linkKind === 'wireless' && (
           <p className="muted" style={{ fontSize: '0.78rem', margin: 0 }}>
             Running over 2.4 GHz. Hardware effects, colour palettes and static per-key colours are
-            available. Software streaming requires the USB cable.
+            available. Software streaming lives on the Music page and requires the USB cable.
           </p>
         )}
       </div>

@@ -680,7 +680,7 @@ power cycle, then is removed cleanly.
 - Step-based editor: key/combo, `down:`/`up:`, `wait:`, `text:`.
 - Recording from DOM key events, with layout-aware text conversion.
 - Live byte budget and validation messages.
-- Assignment panel reusing `KeyboardGrid` selection, with a Base/Fn layer toggle.
+- Assignment panel reusing the `KeyboardCanvas` selection on the Remap page, with a Base/Fn layer toggle.
 - Warn when overriding a factory Fn function or the Fn key.
 
 ### Phase 5 — Onboard profiles (conditional)
@@ -949,7 +949,7 @@ Reject a macro or binding when any of these fail:
 - `src/types/hid.ts` — key record encoding, modifier masks, layout.
 - `src/components/BackupPanel.tsx` — current snapshot/restore format.
 - `src/components/KeyRemapPanel.tsx` — remap UI to extend with macro targets.
-- `src/components/KeyboardGrid.tsx` — key selection for macro assignment.
+- `src/components/KeyboardCanvas.tsx` and `src/pages/RemapPage.tsx` — key selection for macro assignment.
 - `tests/protocol.test.ts` — transport detection tests to extend.
 
 ---

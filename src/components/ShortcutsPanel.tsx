@@ -379,8 +379,8 @@ export const ShortcutsPanel: React.FC = () => {
         <Info className="w-4 h-4 text-accent shrink-0 mt-0.5" />
         <p className="text-[11px] text-ink-soft leading-relaxed">
           <span className="font-semibold text-ink">Tip:</span> the Fn layer itself
-          is remappable. Open <span className="font-semibold text-ink">Overview</span>{' '}
-          and switch the key panel to <span className="font-semibold text-ink">Fn layer</span>{' '}
+          is remappable. Open <span className="font-semibold text-ink">Remap</span>{' '}
+          and switch the layer control to <span className="font-semibold text-ink">Fn layer</span>{' '}
           over the 2.4 GHz receiver. A few shortcuts depend on the keyboard
           revision; if one does not respond, check the printed legends on your
           keycaps.

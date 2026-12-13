@@ -1,4 +1,4 @@
-// Client-side diagnostic log for the Diagnostics tab.
+// Client-side diagnostic log for the Diagnostics section.
 //
 // Records live only in this browser tab's memory. Nothing is uploaded. The user
 // explicitly downloads a JSON file when they want to attach it to a ticket.
