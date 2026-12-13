@@ -577,8 +577,8 @@ docker run --rm -p 8080:80 openaula-f75
 Then open <http://localhost:8080>. `localhost` is a secure context, so WebHID
 works without TLS during local testing.
 
-Prebuilt images are published to GitHub Container Registry on every push to
-`main`:
+Prebuilt multi-arch images (`linux/amd64` and `linux/arm64`) are published to
+GitHub Container Registry on every push to `main`:
 
 ```bash
 docker pull ghcr.io/fried0onion/openaula-f75:latest
