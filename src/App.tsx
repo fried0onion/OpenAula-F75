@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Sidebar, MobileNav } from './components/Sidebar';
 import { Header } from './components/Header';
-import { AiDisclaimer } from './components/AiDisclaimer';
+import { SiteFooter } from './components/SiteFooter';
 import { BackupPanel } from './components/BackupPanel';
 import { LogViewer } from './components/LogViewer';
 import { FnWinRepairWidget } from './components/FnWinRepairWidget';
@@ -413,7 +413,7 @@ export function App() {
             />
           )}
 
-          <AiDisclaimer />
+          <SiteFooter />
         </div>
       </div>
 
