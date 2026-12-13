@@ -1,5 +1,6 @@
 import { KEY_RECTS, VIEW } from './keyboardGeometry';
 import type { Rgb } from './effects';
+import type { KeyboardVariant } from './keyboardVariant';
 
 export interface DrawOptions {
   showLabels?: boolean;
@@ -8,64 +9,73 @@ export interface DrawOptions {
   pressed?: Set<number>;
   modified?: Set<number>;
   fnKey?: number;
-  theme?: 'dark' | 'light';
   plate?: boolean;
   dim?: number;
   appearance?: 'product' | 'lighting';
+  variant?: KeyboardVariant;
 }
 
 interface Palette {
   plateTop: string;
   plateBottom: string;
   plateBorder: string;
-  baseSkirt: string;
   baseTop: string;
   baseBottom: string;
   baseLabel: string;
-  accentSkirt: string;
+  modTop: string;
+  modBottom: string;
+  modLabel: string;
   accentTop: string;
   accentBottom: string;
   accentLabel: string;
   knobTop: string;
   knobBottom: string;
+  knobCenter: string;
 }
 
-const DARK: Palette = {
-  plateTop: '#1a1c24',
-  plateBottom: '#0e0f14',
-  plateBorder: 'rgba(255,255,255,0.07)',
-  baseSkirt: '#14161d',
-  baseTop: '#30343f',
-  baseBottom: '#23262f',
-  baseLabel: 'rgba(240,242,248,0.92)',
-  accentSkirt: '#5a4708',
-  accentTop: '#3a4356',
-  accentBottom: '#2b3242',
-  accentLabel: 'rgba(240,242,248,0.92)',
-  knobTop: '#30343f',
-  knobBottom: '#1b1e25',
-};
-
-// The black-and-yellow AULA F75 shown in the product photography. Used on
-// every page except the Lighting section, where live LED colours take over.
-const PRODUCT: Palette = {
+const BLACK_GOLD: Palette = {
   plateTop: '#23252b',
   plateBottom: '#0b0c0f',
   plateBorder: 'rgba(255,255,255,0.09)',
-  baseSkirt: '#0e0f12',
-  baseTop: '#2b2d34',
-  baseBottom: '#1b1c21',
-  baseLabel: '#e9eaee',
-  accentSkirt: '#7a5b00',
+  baseTop: '#363a4b',
+  baseBottom: '#252836',
+  baseLabel: '#e8b64b',
+  modTop: '#202127',
+  modBottom: '#141519',
+  modLabel: '#e8b64b',
   accentTop: '#ffd43b',
   accentBottom: '#e3a900',
   accentLabel: '#1b1b1b',
   knobTop: '#d9dbe0',
   knobBottom: '#8f939b',
+  knobCenter: '#16171b',
 };
 
-/** Yellow keycaps in the retail black/yellow colourway. */
+const WHITE_BLACK: Palette = {
+  plateTop: '#f3f4f6',
+  plateBottom: '#d6dae1',
+  plateBorder: 'rgba(0,0,0,0.12)',
+  baseTop: '#ffffff',
+  baseBottom: '#eceef2',
+  baseLabel: '#2a2d34',
+  modTop: '#d8dfe9',
+  modBottom: '#c3ccd9',
+  modLabel: '#2a2d34',
+  accentTop: '#2b2d33',
+  accentBottom: '#17181c',
+  accentLabel: '#f2f3f5',
+  knobTop: '#eceef1',
+  knobBottom: '#b7bcc5',
+  knobCenter: '#1b1c20',
+};
+
+/** Yellow (black/gold) or black (white/black) accent keycaps. */
 const ACCENT_KEYS = new Set<number>([0, 35, 81, 77, 82, 83, 89]);
+
+/** Darker modifiers and the nav column in the black/gold colourway. */
+const MODIFIER_KEYS = new Set<number>([
+  2, 3, 4, 5, 11, 17, 53, 59, 70, 79, 80, 84, 85, 86, 87,
+]);
 
 function roundRect(
   ctx: CanvasRenderingContext2D,
@@ -116,7 +126,7 @@ export function drawKeyboard(
   ctx.clearRect(0, 0, width, height);
 
   const appearance = options.appearance ?? 'lighting';
-  const palette = appearance === 'product' ? PRODUCT : DARK;
+  const palette = options.variant === 'white-black' ? WHITE_BLACK : BLACK_GOLD;
   const scale = Math.min(width / VIEW.w, height / VIEW.h);
   const ox = (width - VIEW.w * scale) / 2 - VIEW.x * scale;
   const oy = (height - VIEW.h * scale) / 2 - VIEW.y * scale;
@@ -166,7 +176,8 @@ export function drawKeyboard(
     const y = s(key.y) + lift;
     const w = s(key.w);
     const h = s(key.h);
-    const isAccent = appearance === 'product' && ACCENT_KEYS.has(key.matrixIdx);
+    const isAccent = ACCENT_KEYS.has(key.matrixIdx);
+    const isModifier = MODIFIER_KEYS.has(key.matrixIdx);
 
     if (key.isKnob) {
       const cx = x + w / 2;
@@ -174,7 +185,7 @@ export function drawKeyboard(
       const radius = Math.min(w, h) / 2;
       ctx.beginPath();
       ctx.arc(cx, cy + s(1.5), radius, 0, Math.PI * 2);
-      ctx.fillStyle = palette.baseSkirt;
+      ctx.fillStyle = palette.knobBottom;
       ctx.fill();
       const knob = ctx.createLinearGradient(0, cy - radius, 0, cy + radius);
       knob.addColorStop(0, palette.knobTop);
@@ -189,14 +200,34 @@ export function drawKeyboard(
       }
       ctx.beginPath();
       ctx.arc(cx, cy, radius * 0.55, 0, Math.PI * 2);
-      ctx.fillStyle = palette.baseSkirt;
+      ctx.fillStyle = palette.knobCenter;
       ctx.fill();
       continue;
     }
 
+    const topColor = isAccent
+      ? palette.accentTop
+      : isModifier
+        ? palette.modTop
+        : palette.baseTop;
+    const bottomColor = isAccent
+      ? palette.accentBottom
+      : isModifier
+        ? palette.modBottom
+        : palette.baseBottom;
+    const labelColor = isAccent
+      ? palette.accentLabel
+      : isModifier
+        ? palette.modLabel
+        : palette.baseLabel;
+
     // Skirt
     roundRect(ctx, x, y, w, h, s(5));
-    ctx.fillStyle = isAccent ? palette.accentSkirt : palette.baseSkirt;
+    ctx.fillStyle = isAccent
+      ? palette.accentBottom
+      : isModifier
+        ? palette.modBottom
+        : palette.baseBottom;
     ctx.fill();
 
     // Top face
@@ -206,23 +237,14 @@ export function drawKeyboard(
     const topW = w - inset * 2;
     const topH = h - inset * 2.2;
     const face = ctx.createLinearGradient(0, topY, 0, topY + topH);
-    if (isAccent) {
-      face.addColorStop(0, palette.accentTop);
-      face.addColorStop(1, palette.accentBottom);
-    } else {
-      face.addColorStop(0, palette.baseTop);
-      face.addColorStop(1, palette.baseBottom);
-    }
+    face.addColorStop(0, topColor);
+    face.addColorStop(1, bottomColor);
     roundRect(ctx, topX, topY, topW, topH, s(4));
     ctx.fillStyle = face;
     ctx.fill();
 
     if (appearance === 'lighting' && value > 0.02) {
       ctx.fillStyle = `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${0.18 + 0.55 * value * dim})`;
-      ctx.fill();
-    } else if (appearance === 'product' && value > 0.02) {
-      // Painted per-key colours still show on the static product view.
-      ctx.fillStyle = `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${0.35 + 0.45 * value})`;
       ctx.fill();
     }
 
@@ -245,14 +267,13 @@ export function drawKeyboard(
     }
 
     if (showLabels) {
-      const lum = luminance(rgb);
-      const bright = appearance === 'lighting' && value > 0.35 && lum > 0.55;
-      const labelColor = bright
-        ? 'rgba(10,10,14,0.85)'
-        : isAccent
-          ? palette.accentLabel
-          : palette.baseLabel;
-      ctx.fillStyle = labelColor;
+      const litLabel =
+        appearance === 'lighting' && value > 0.35
+          ? luminance(rgb) > 0.55
+            ? 'rgba(10,10,14,0.9)'
+            : 'rgba(248,249,252,0.95)'
+          : null;
+      ctx.fillStyle = litLabel ?? labelColor;
       const fontSize = Math.max(6, Math.min(10, (key.label.length > 4 ? 7.4 : 9.2) * scale));
       ctx.font = `600 ${fontSize}px "Inter Variable", Inter, system-ui, sans-serif`;
       ctx.textAlign = 'center';

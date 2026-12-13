@@ -10,6 +10,7 @@ import {
   type Rgb,
 } from '../lib/effects';
 import { VIEW } from '../lib/keyboardGeometry';
+import { useKeyboardVariant } from '../lib/keyboardVariant';
 
 interface KeyboardCanvasProps {
   selectedMatrixIdx?: number | null;
@@ -52,6 +53,7 @@ export const KeyboardCanvas: React.FC<KeyboardCanvasProps> = ({
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [rgbState, setRgbState] = useState<RgbConfigState>(rgbService.getState());
   const [pressed, setPressed] = useState<Set<number>>(new Set());
+  const variant = useKeyboardVariant();
 
   useEffect(() => {
     const unsubscribeRgb = rgbService.subscribe(setRgbState);
@@ -86,6 +88,7 @@ export const KeyboardCanvas: React.FC<KeyboardCanvasProps> = ({
     appearance,
     showLabels,
     glow,
+    variant,
   });
   latest.current = {
     rgbState,
@@ -99,6 +102,7 @@ export const KeyboardCanvas: React.FC<KeyboardCanvasProps> = ({
     appearance,
     showLabels,
     glow,
+    variant,
   };
 
   useEffect(() => {
@@ -140,9 +144,9 @@ export const KeyboardCanvas: React.FC<KeyboardCanvasProps> = ({
         pressed: current.pressed,
         modified: current.modified,
         fnKey: layer === 1 ? 53 : undefined,
-        theme: 'dark',
         dim: current.dim,
         appearance: drawAppearance,
+        variant: current.variant,
       });
     };
 
@@ -198,9 +202,9 @@ export const KeyboardCanvas: React.FC<KeyboardCanvasProps> = ({
       pressed,
       modified,
       fnKey: layer === 1 ? 53 : undefined,
-      theme: 'dark',
       dim,
       appearance: drawAppearance,
+      variant,
     });
   }, [
     animate,
@@ -214,6 +218,7 @@ export const KeyboardCanvas: React.FC<KeyboardCanvasProps> = ({
     layer,
     dim,
     appearance,
+    variant,
   ]);
 
   const handlePointerDown = (event: React.PointerEvent<HTMLCanvasElement>) => {

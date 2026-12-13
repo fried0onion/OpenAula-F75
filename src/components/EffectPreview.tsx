@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { drawKeyboard } from '../lib/canvasRenderer';
 import { frameForEffect, type EffectConfig } from '../lib/effects';
 import { VIEW } from '../lib/keyboardGeometry';
+import { useKeyboardVariant } from '../lib/keyboardVariant';
 
 interface EffectPreviewProps {
   effectId: number;
@@ -17,6 +18,7 @@ export const EffectPreview: React.FC<EffectPreviewProps> = ({
 }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [visible, setVisible] = useState(true);
+  const variant = useKeyboardVariant();
   const brightness = config?.brightness ?? 4;
   const speed = config?.speed ?? 2;
   const colorful = config?.colorful ?? true;
@@ -33,8 +35,8 @@ export const EffectPreview: React.FC<EffectPreviewProps> = ({
     return () => intersection.disconnect();
   }, []);
 
-  const latest = useRef({ visible });
-  latest.current = { visible };
+  const latest = useRef({ visible, variant });
+  latest.current = { visible, variant };
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -70,15 +72,15 @@ export const EffectPreview: React.FC<EffectPreviewProps> = ({
       drawKeyboard(canvas, frameForEffect(effectConfig, t, simulated), {
         showLabels: false,
         glow: false,
-        theme: 'dark',
         dim: 1,
         appearance: 'lighting',
+        variant: latest.current.variant,
       });
     };
 
     frame = requestAnimationFrame(render);
     return () => cancelAnimationFrame(frame);
-  }, [effectId, brightness, speed, colorful, staticColor]);
+  }, [effectId, brightness, speed, colorful, staticColor, variant]);
 
   return (
     <canvas
