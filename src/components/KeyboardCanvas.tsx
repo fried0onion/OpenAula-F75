@@ -175,7 +175,7 @@ export const KeyboardCanvas: React.FC<KeyboardCanvasProps> = ({
 
   // Static boards still need to repaint when selection, presses or paint change.
   useEffect(() => {
-    if (animate) return;
+    if (animate && !prefersReducedMotion()) return;
     const canvas = canvasRef.current;
     if (!canvas) return;
     const current = latest.current;
@@ -185,6 +185,10 @@ export const KeyboardCanvas: React.FC<KeyboardCanvasProps> = ({
     if (paintMode) {
       colors = frameFromHexMap(rgbState.perKeyColors, dim);
       drawAppearance = 'product';
+    } else if (appearance === 'lighting' && rgbState.activeSoftwareAnim) {
+      colors = frameFromHexMap(rgbState.perKeyColors, dim);
+    } else if (appearance === 'lighting') {
+      colors = frameForEffect(rgbState, 0, pressed, { dim });
     }
 
     drawKeyboard(canvas, colors, {
@@ -213,6 +217,7 @@ export const KeyboardCanvas: React.FC<KeyboardCanvasProps> = ({
   ]);
 
   const handlePointerDown = (event: React.PointerEvent<HTMLCanvasElement>) => {
+    if (event.button !== 0) return;
     if (!onSelectKey && !onPaintKey) return;
     const canvas = canvasRef.current;
     if (!canvas) return;

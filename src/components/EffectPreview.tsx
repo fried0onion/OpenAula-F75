@@ -17,6 +17,10 @@ export const EffectPreview: React.FC<EffectPreviewProps> = ({
 }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [visible, setVisible] = useState(true);
+  const brightness = config?.brightness ?? 4;
+  const speed = config?.speed ?? 2;
+  const colorful = config?.colorful ?? true;
+  const staticColor = config?.staticColor ?? '#00e5ff';
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -51,11 +55,10 @@ export const EffectPreview: React.FC<EffectPreviewProps> = ({
       const t = reduced ? 0 : (now - start) / 1000;
       const effectConfig: EffectConfig = {
         effectId,
-        brightness: 4,
-        speed: 2,
-        colorful: true,
-        staticColor: '#00e5ff',
-        ...config,
+        brightness,
+        speed,
+        colorful,
+        staticColor,
       };
       // Reactive effects need a press to show anything; the thumbnail
       // simulates one travelling press so the tile is not permanently dim.
@@ -75,7 +78,7 @@ export const EffectPreview: React.FC<EffectPreviewProps> = ({
 
     frame = requestAnimationFrame(render);
     return () => cancelAnimationFrame(frame);
-  }, [effectId, config]);
+  }, [effectId, brightness, speed, colorful, staticColor]);
 
   return (
     <canvas

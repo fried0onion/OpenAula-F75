@@ -46,19 +46,19 @@ export const FnWinRepairWidget: React.FC<FnWinRepairWidgetProps> = ({ onRefresh 
 
   return (
     <div className="bg-panel border border-line rounded-2xl p-6 space-y-5">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-2.5">
           <div className="p-2 rounded-lg bg-warning/10 border border-warning/20 text-warning">
             <Wrench className="w-4 h-4" />
           </div>
           <div>
-            <div className="text-[10px] font-mono tracking-widest text-warning uppercase font-medium">
+            <div className="eyebrow text-warning">
               HARDWARE REPAIR TOOLKIT
             </div>
-            <h3 className="text-base font-bold text-ink mt-0.5">Fn & Windows Key Quick Repair</h3>
+            <h3 className="card-title mt-0.5">Fn & Windows Key Quick Repair</h3>
           </div>
         </div>
-        <span className="text-[10px] font-mono px-2.5 py-1 rounded bg-warning/10 text-warning border border-warning/20">
+        <span className="text-[10px] font-mono whitespace-nowrap px-2.5 py-1 rounded bg-warning/10 text-warning border border-warning/20">
           Surgical Repair
         </span>
       </div>

@@ -187,7 +187,7 @@ export const AULA_F75_LAYOUT: KeyDefinition[] = [
   { matrixIdx: 80, label: '\\\\', width: 1.5, row: 2, col: 13.5 },
   { matrixIdx: 87, label: 'PgDn', row: 2, col: 15.3, category: 'nav' },
 
-  // Row 3: Caps, ASDFGHJKL, ;, ', Enter, PrtSc
+  // Row 3: Caps, ASDFGHJKL, ;, ', Enter, End
   { matrixIdx: 3, label: 'Caps', width: 1.75, row: 3, col: 0 },
   { matrixIdx: 9, label: 'A', row: 3, col: 1.75 },
   { matrixIdx: 15, label: 'S', row: 3, col: 2.75 },

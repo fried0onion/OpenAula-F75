@@ -30,7 +30,7 @@ export const LogViewer: React.FC<LogViewerProps> = ({ logs, onClear }) => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-1 border-b border-line-soft">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
-            <span className="text-[10px] font-mono tracking-widest text-success uppercase font-medium">
+            <span className="eyebrow text-success">
               REAL-TIME TELEMETRY
             </span>
             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-mono bg-success/10 text-success border border-success/20">
@@ -38,7 +38,7 @@ export const LogViewer: React.FC<LogViewerProps> = ({ logs, onClear }) => {
               LIVE STREAM
             </span>
           </div>
-          <h3 className="text-base font-bold text-ink flex items-center gap-2">
+          <h3 className="card-title flex items-center gap-2">
             <Terminal className="w-4 h-4 text-success" />
             Diagnostics & WebHID Packet Log
           </h3>

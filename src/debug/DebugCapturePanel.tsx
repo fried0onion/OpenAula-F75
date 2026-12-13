@@ -86,7 +86,7 @@ export const DebugCapturePanel: React.FC<DebugCapturePanelProps> = ({
         <div className="space-y-1">
           <div className="flex items-center gap-2">
             <Bug className="w-4 h-4 text-accent" />
-            <h3 className="text-base font-bold text-ink">Diagnostics Capture</h3>
+            <h3 className="card-title">Diagnostics Capture</h3>
             <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-accent/10 border border-accent/30 text-accent">
               Local only
             </span>

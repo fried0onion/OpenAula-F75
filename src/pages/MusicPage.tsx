@@ -57,7 +57,10 @@ export const MusicPage: React.FC<MusicPageProps> = ({ isConnected, linkKind }) =
       </section>
 
       <section className="stage">
-        <KeyboardCanvas animate={Boolean(rgbState.activeSoftwareAnim)} />
+        <KeyboardCanvas
+          animate={Boolean(rgbState.activeSoftwareAnim)}
+          appearance={rgbState.activeSoftwareAnim ? 'lighting' : 'product'}
+        />
         <div className="stage-hint">
           {rgbState.activeSoftwareAnim
             ? `Streaming ${rgbState.activeSoftwareAnim} · approx. 22 fps`
@@ -72,7 +75,7 @@ export const MusicPage: React.FC<MusicPageProps> = ({ isConnected, linkKind }) =
             <button
               type="button"
               className="btn sm danger"
-              onClick={() => rgbService.stopSoftwareAnimation()}
+              onClick={() => void rgbService.stopSoftwareAnimation()}
             >
               <Power size={14} strokeWidth={1.8} />
               Stop stream
@@ -123,8 +126,8 @@ export const MusicPage: React.FC<MusicPageProps> = ({ isConnected, linkKind }) =
                   disabled={!isConnected || wiredOnly}
                   onClick={() =>
                     active
-                      ? rgbService.stopSoftwareAnimation()
-                      : rgbService.startSoftwareAnimation(animation.id)
+                      ? void rgbService.stopSoftwareAnimation()
+                      : void rgbService.startSoftwareAnimation(animation.id)
                   }
                 >
                   {active ? 'Stop' : 'Launch'}

@@ -84,10 +84,10 @@ export const KeyRemapPanel: React.FC<KeyRemapPanelProps> = ({
   if (selectedMatrixIdx === null) {
     return (
       <div className="bg-panel border border-line rounded-2xl p-6 flex flex-col items-center justify-center min-h-[220px]">
-        <div className="text-[10px] font-mono tracking-widest text-ink-mute uppercase mb-1">
+        <div className="eyebrow mb-1">
           KEYMAP &amp; SHORTCUT INSPECTOR
         </div>
-        <h3 className="text-base font-bold text-ink mb-1">No Physical Key Selected</h3>
+        <h3 className="card-title mb-1">No Physical Key Selected</h3>
         <p className="text-xs text-ink-soft max-w-sm text-center">
           Click any key on the physical keyboard layout above to remap it to a single key or a custom key combination/shortcut.
         </p>
@@ -161,14 +161,14 @@ export const KeyRemapPanel: React.FC<KeyRemapPanelProps> = ({
       {/* Card Header */}
       <div className="flex items-center justify-between flex-wrap gap-4">
         <div>
-          <div className="text-[10px] font-mono tracking-widest text-ink-mute uppercase font-medium">
+          <div className="eyebrow">
             KEYMAP &amp; SHORTCUT INSPECTOR
           </div>
-          <h2 className="text-xl font-bold text-ink mt-0.5">
+          <h2 className="section-title mt-0.5">
             Physical Key {keyDef ? keyDef.label : `#${selectedMatrixIdx}`}
           </h2>
           <div className="flex flex-wrap items-center gap-2 mt-2">
-            <span className="text-[10px] font-mono uppercase tracking-wider text-ink-mute">
+            <span className="eyebrow">
               Layer
             </span>
             <div className="flex items-center bg-raised border border-line-strong rounded-lg p-1">
@@ -238,10 +238,10 @@ export const KeyRemapPanel: React.FC<KeyRemapPanelProps> = ({
       </div>
 
       {/* Mode Switcher Tabs */}
-      <div className="flex items-center gap-2 border-b border-line-soft pb-3">
+      <div className="flex flex-wrap items-center gap-2 border-b border-line-soft pb-3">
         <button
           onClick={() => setRemapMode('single')}
-          className={`px-4 py-2 rounded-lg text-xs font-semibold transition-all ${
+          className={`px-2.5 py-2 rounded-lg text-[11px] font-semibold whitespace-nowrap transition-all ${
             remapMode === 'single'
               ? 'bg-primary text-primary-ink shadow-md'
               : 'bg-raised text-ink-soft hover:text-ink hover:bg-raised'
@@ -251,23 +251,23 @@ export const KeyRemapPanel: React.FC<KeyRemapPanelProps> = ({
         </button>
         <button
           onClick={() => setRemapMode('shortcut')}
-          className={`px-4 py-2 rounded-lg text-xs font-semibold transition-all ${
+          className={`px-2.5 py-2 rounded-lg text-[11px] font-semibold whitespace-nowrap transition-all ${
             remapMode === 'shortcut'
               ? 'bg-primary text-primary-ink shadow-md'
               : 'bg-raised text-ink-soft hover:text-ink hover:bg-raised'
           }`}
         >
-          ⚡ Custom Shortcut / Combo
+          Custom Shortcut / Combo
         </button>
         <button
           onClick={() => setRemapMode('presets')}
-          className={`px-4 py-2 rounded-lg text-xs font-semibold transition-all ${
+          className={`px-2.5 py-2 rounded-lg text-[11px] font-semibold whitespace-nowrap transition-all ${
             remapMode === 'presets'
               ? 'bg-primary text-primary-ink shadow-md'
               : 'bg-raised text-ink-soft hover:text-ink hover:bg-raised'
           }`}
         >
-          🚀 Preset Shortcuts
+          Preset Shortcuts
         </button>
       </div>
 
@@ -275,12 +275,12 @@ export const KeyRemapPanel: React.FC<KeyRemapPanelProps> = ({
       {remapMode === 'single' && (
         <div className="space-y-4">
           <div className="flex items-center justify-between gap-3 flex-wrap">
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               {categories.map((cat) => (
                 <button
                   key={cat}
                   onClick={() => setActiveCategory(cat)}
-                  className={`px-4 py-2 rounded-lg text-xs transition-all ${
+                  className={`px-4 py-2 rounded-lg text-xs whitespace-nowrap transition-all ${
                     activeCategory === cat ? 'btn-segment-active' : 'btn-segment-inactive font-medium'
                   }`}
                 >
@@ -294,7 +294,8 @@ export const KeyRemapPanel: React.FC<KeyRemapPanelProps> = ({
               placeholder="Search usage..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="bg-raised border border-line-strong rounded-lg px-3 py-1.5 text-xs text-ink placeholder-ink-mute focus:outline-none focus:border-accent w-40"
+              className="input"
+              style={{ width: '11rem' }}
             />
           </div>
 
@@ -342,7 +343,7 @@ export const KeyRemapPanel: React.FC<KeyRemapPanelProps> = ({
       {remapMode === 'shortcut' && (
         <div className="space-y-6">
           <div className="bg-raised border border-line-strong rounded-xl p-4 space-y-4">
-            <div className="text-xs font-semibold text-ink uppercase tracking-wider font-mono">
+            <div className="eyebrow">
               1. Select Modifiers (Hold Together)
             </div>
 
@@ -390,7 +391,7 @@ export const KeyRemapPanel: React.FC<KeyRemapPanelProps> = ({
           </div>
 
           <div className="bg-raised border border-line-strong rounded-xl p-4 space-y-3">
-            <div className="text-xs font-semibold text-ink uppercase tracking-wider font-mono">
+            <div className="eyebrow">
               2. Select Trigger Key
             </div>
 
@@ -412,7 +413,7 @@ export const KeyRemapPanel: React.FC<KeyRemapPanelProps> = ({
           {/* Live Shortcut Preview */}
           <div className="bg-accent/10 border border-accent/30 rounded-xl p-4 flex items-center justify-between">
             <div>
-              <div className="text-[10px] font-mono text-accent uppercase tracking-widest">
+              <div className="eyebrow text-accent">
                 Shortcut Preview
               </div>
               <div className="text-lg font-bold font-mono text-ink mt-1">

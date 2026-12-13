@@ -158,7 +158,7 @@ export const PerKeyPage: React.FC<PerKeyPageProps> = ({ linkKind }) => {
 };
 
 function hslToHex(h: number, s: number, l: number): string {
-  let lightness = l / 100;
+  const lightness = l / 100;
   const a = (s * Math.min(lightness, 1 - lightness)) / 100;
   const f = (n: number) => {
     const k = (n + h / 30) % 12;

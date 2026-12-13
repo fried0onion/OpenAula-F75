@@ -29,10 +29,10 @@ export class ErrorBoundary extends React.Component<
       <div className="min-h-screen bg-app text-ink flex items-center justify-center p-8">
         <div className="max-w-lg w-full rounded-2xl border border-danger/40 bg-panel p-6 space-y-4">
           <div>
-            <div className="text-[10px] font-mono tracking-widest text-danger uppercase">
+            <div className="eyebrow text-danger">
               OpenAula
             </div>
-            <h1 className="text-xl font-bold text-ink mt-1">Something went wrong</h1>
+            <h1 className="page-title mt-1">Something went wrong</h1>
             <p className="text-xs text-ink-soft mt-2">
               The UI hit an unexpected error. Your keyboard settings were not reset by this
               screen. Reload to continue.

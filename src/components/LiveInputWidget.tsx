@@ -68,10 +68,10 @@ export const LiveInputWidget: React.FC<LiveInputWidgetProps> = ({ records }) => 
     <div className="space-y-4">
       {/* Live Input Panel */}
       <div className="bg-panel border border-line rounded-2xl p-5 space-y-4 shadow-xl">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-accent animate-pulse" />
-            <span className="text-[10px] font-mono tracking-widest text-ink-soft uppercase font-medium">
+            <span className="eyebrow">
               LIVE INPUT VISUALIZER
             </span>
           </div>
@@ -92,7 +92,7 @@ export const LiveInputWidget: React.FC<LiveInputWidgetProps> = ({ records }) => 
         <div className="bg-app border border-line-soft rounded-xl p-6 text-center space-y-2 relative overflow-hidden min-h-[96px] flex flex-col items-center justify-center">
           {formattedCombo ? (
             <div className="space-y-1">
-              <div className="text-2xl font-extrabold text-ink tracking-tight font-mono animate-pulse">
+              <div className="text-2xl font-bold text-ink tracking-tight font-mono animate-pulse">
                 {formattedCombo}
               </div>
 
