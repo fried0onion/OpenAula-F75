@@ -1,7 +1,9 @@
 # AULA F75 WebHID Configurator & Diagnostic Toolkit
-https://openaula.vercel.app/
 
-[![CI](https://github.com/fried0onion/openaula/actions/workflows/ci.yml/badge.svg)](https://github.com/fried0onion/openaula/actions/workflows/ci.yml)
+**[openaulaf75.vercel.app](https://openaulaf75.vercel.app/)**
+
+[![CI](https://github.com/fried0onion/OpenAula-F75/actions/workflows/ci.yml/badge.svg)](https://github.com/fried0onion/OpenAula-F75/actions/workflows/ci.yml)
+[![Docker](https://github.com/fried0onion/OpenAula-F75/actions/workflows/docker.yml/badge.svg)](https://github.com/fried0onion/OpenAula-F75/actions/workflows/docker.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 An open-source browser-based WebHID configuration tool and reverse-engineered driver interface for the **AULA F75** 75% mechanical keyboard. It works over both the wired USB link (`0x258A:0x010C`, Telink/EVision controller) and the **2.4 GHz receiver** (`0x3554:0xFA09`, chunked vendor transport).
@@ -324,7 +326,13 @@ aula-f75-web/
 ├── docs/                         # Protocol investigations and reference notes
 ├── public/
 │   └── dump/                     # Captured RGB/config reports used as protocol references
-├── .github/workflows/ci.yml      # Lint, test and build on push/PR
+├── docker/
+│   └── nginx.conf                # SPA, caching and security headers for the container
+├── .github/workflows/
+│   ├── ci.yml                    # Lint, test and build on push/PR
+│   └── docker.yml                # GHCR image build on main
+├── Dockerfile                    # Multi-stage Node build + nginx runtime
+├── .dockerignore
 ├── LICENSE                       # MIT
 ├── .nvmrc                        # Node 22
 ├── vitest.config.ts
@@ -515,7 +523,8 @@ The resulting `RgbConfigState` carries the active effect, brightness, speed, col
 
 1. Clone the repository and navigate into the app folder:
    ```bash
-   cd aula-f75-web
+   git clone https://github.com/fried0onion/OpenAula-F75.git
+   cd OpenAula-F75
    ```
 
 2. Install dependencies:
@@ -550,7 +559,49 @@ npm test
 ```
 
 The GitHub Actions workflow in `.github/workflows/ci.yml` runs `npm ci`, lint,
-tests and the production build on pushes to `main`/`dev-01` and on pull requests.
+tests and the production build on pushes to `main`/`dev-02` and on pull requests.
+
+### Docker & Self-Hosting
+
+The repository includes a multi-stage `Dockerfile` that builds the Vite app and
+serves the static output with nginx. The final image does not contain Node.js or
+the source tree.
+
+Build and run it locally:
+
+```bash
+docker build -t openaula-f75 .
+docker run --rm -p 8080:80 openaula-f75
+```
+
+Then open <http://localhost:8080>. `localhost` is a secure context, so WebHID
+works without TLS during local testing.
+
+Prebuilt images are published to GitHub Container Registry on every push to
+`main`:
+
+```bash
+docker pull ghcr.io/fried0onion/openaula-f75:latest
+docker run --rm -p 8080:80 ghcr.io/fried0onion/openaula-f75:latest
+```
+
+For a remote server, put the container behind an HTTPS reverse proxy (Caddy,
+Traefik, nginx, etc.) and expose port `80` only to that proxy. WebHID requires a
+secure context; plain HTTP on a non-localhost hostname will not work.
+
+The container serves an SPA with fallback to `index.html`, gzip compression,
+long-lived caching for hashed assets, and basic security headers. Override the
+`docker/nginx.conf` file if you need different caching or proxy behaviour.
+
+#### Deployment policy
+
+- **Vercel:** production deployments come from `main` only. Preview deployments
+  are disabled in the Vercel project so pushes to feature branches do not create
+  deployment URLs.
+- **Docker:** `.github/workflows/docker.yml` runs only for pushes to `main` and
+  publishes `latest` plus `sha-<commit>` tags to GHCR.
+- **CI:** lint, test and production build run for `main`, `dev-02` and pull
+  requests. CI does not deploy anything.
 
 ### Production Build
 To create an optimized production build:
