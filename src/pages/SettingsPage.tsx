@@ -2,6 +2,11 @@ import React from 'react';
 import { Cpu, RefreshCw } from 'lucide-react';
 import { SLEEP_TIMER_OPTIONS, sleepUnitsToSeconds } from '../types/hid';
 import { ThemeToggle } from '../components/ThemeToggle';
+import {
+  KEYBOARD_VARIANTS,
+  setKeyboardVariant,
+  useKeyboardVariant,
+} from '../lib/keyboardVariant';
 import type { LinkKind } from '../services/transport';
 
 interface SettingsPageProps {
@@ -35,6 +40,8 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
 }) => {
   const sleepSeconds = sleepUnitsToSeconds(sleepTimerUnits);
   const hasCustomSleep = !SLEEP_TIMER_OPTIONS.some((option) => option.seconds === sleepSeconds);
+  const keyboardVariant = useKeyboardVariant();
+  const variantOption = KEYBOARD_VARIANTS.find((option) => option.id === keyboardVariant);
 
   return (
     <div className="stack">
@@ -182,6 +189,28 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
               </div>
             </div>
             <ThemeToggle />
+          </div>
+          <div
+            className="field"
+            style={{ borderTop: '1px solid var(--color-line-soft)', paddingTop: '0.75rem' }}
+          >
+            <span className="field-label">Keyboard colourway</span>
+            <div className="seg" role="group" aria-label="Keyboard colourway">
+              {KEYBOARD_VARIANTS.map((option) => (
+                <button
+                  key={option.id}
+                  type="button"
+                  className={keyboardVariant === option.id ? 'active' : ''}
+                  onClick={() => setKeyboardVariant(option.id)}
+                >
+                  {option.label}
+                </button>
+              ))}
+            </div>
+            <p className="muted" style={{ margin: 0, fontSize: '0.76rem' }}>
+              {variantOption?.description} Changes the keyboard preview and effect thumbnails
+              only; nothing is written to the device.
+            </p>
           </div>
           <p className="muted" style={{ margin: 0, fontSize: '0.76rem' }}>
             Fn-lock and OS-mode switching are not exposed in software; use the physical shortcuts

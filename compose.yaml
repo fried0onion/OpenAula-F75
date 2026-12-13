@@ -1,0 +1,21 @@
+# Example self-hosting setup for OpenAula.
+#
+# Build from the local checkout:
+#   docker compose up -d --build
+#
+# Or use the prebuilt multi-arch image published by CI:
+#   docker compose pull
+#   docker compose up -d
+#
+# Then open http://localhost:8080. Put the container behind an HTTPS reverse
+# proxy for remote access; WebHID needs a secure context.
+
+services:
+  openaula:
+    image: ghcr.io/fried0onion/openaula-f75:latest
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8080:80"
+    restart: unless-stopped

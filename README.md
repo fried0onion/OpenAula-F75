@@ -324,7 +324,8 @@ aula-f75-web/
 │   ├── lib/
 │   │   ├── canvasRenderer.ts     # DPR-aware product/lighting keyboard renderer
 │   │   ├── effects.ts            # Approximate per-key firmware effect frames
-│   │   └── keyboardGeometry.ts   # Logical F75 key rectangles and positions
+│   │   ├── keyboardGeometry.ts   # Logical F75 key rectangles and positions
+│   │   └── keyboardVariant.ts    # Persisted Black/Gold or White/Black preview
 │   ├── debug/
 │   │   ├── DebugCapturePanel.tsx # Opt-in local diagnostics capture & JSON export
 │   │   └── debugLog.ts           # Bounded client-side diagnostic log
@@ -346,9 +347,10 @@ aula-f75-web/
 ├── docker/
 │   └── nginx.conf                # SPA, caching and security headers for the container
 ├── .github/workflows/
-│   ├── ci.yml                    # Lint, test and build on push/PR
+│   ├── ci.yml                    # Lint, test and build on push to main
 │   └── docker.yml                # GHCR image build on main
 ├── Dockerfile                    # Multi-stage Node build + nginx runtime
+├── compose.yaml                  # Example self-hosting Compose file
 ├── .dockerignore
 ├── LICENSE                       # MIT
 ├── .nvmrc                        # Node 22
@@ -576,7 +578,7 @@ npm test
 ```
 
 The GitHub Actions workflow in `.github/workflows/ci.yml` runs `npm ci`, lint,
-tests and the production build on pushes to `main`/`dev-02` and on pull requests.
+tests and the production build on pushes to `main` only.
 
 ### Docker & Self-Hosting
 
@@ -602,6 +604,20 @@ docker pull ghcr.io/fried0onion/openaula-f75:latest
 docker run --rm -p 8080:80 ghcr.io/fried0onion/openaula-f75:latest
 ```
 
+The included `compose.yaml` wraps both paths:
+
+```bash
+# Build from this checkout
+docker compose up -d --build
+
+# Or pull the prebuilt image
+docker compose pull
+docker compose up -d
+```
+
+Both expose the app on <http://localhost:8080>. Stop it with
+`docker compose down`.
+
 For a remote server, put the container behind an HTTPS reverse proxy (Caddy,
 Traefik, nginx, etc.) and expose port `80` only to that proxy. WebHID requires a
 secure context; plain HTTP on a non-localhost hostname will not work.
@@ -617,8 +633,8 @@ long-lived caching for hashed assets, and basic security headers. Override the
   deployment URLs.
 - **Docker:** `.github/workflows/docker.yml` runs only for pushes to `main` and
   publishes `latest` plus `sha-<commit>` tags to GHCR.
-- **CI:** lint, test and production build run for `main`, `dev-02` and pull
-  requests. CI does not deploy anything.
+- **CI:** lint, test and production build run only for pushes to `main`.
+  CI does not deploy or publish anything.
 
 ### Production Build
 To create an optimized production build:
@@ -664,6 +680,7 @@ The **Diagnostics** section includes an opt-in, client-side capture tool for tro
 - The Overview model card shows the model reported by the keyboard (`0x82` model query on wired; product/receiver name over 2.4 GHz).
 - **Windows key lock**, the **sleep timer** and the **rotary knob mode** live on the **Settings** page. They are written to the keyboard lighting block and survive reconnects.
 - **Fetch current values** reads the lock, sleep timer and knob mode from the lighting block without touching diagnostics capture. Changing a control writes it immediately.
+- **Keyboard colourway** on the Settings page switches the canvas and effect thumbnails between **Black / Gold** and **White / Black**. This is a preview-only preference and is stored in `localStorage`.
 - **Disconnect** is available from the top bar and stops the active transport.
 
 ### 3. Lighting, Per-Key & Music
