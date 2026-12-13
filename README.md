@@ -12,6 +12,10 @@ This web application operates directly over USB via the W3C WebHID API. It allow
 
 > Deeper protocol notes, firmware behavior, and deferred feature investigations live in [`docs/protocols/`](docs/protocols/README.md).
 
+## AI disclaimer
+
+> **Note:** This project was 100% vibecoded. Nobody is forcing you to clone, run, or use it. If you have philosophical objections to vibecoded software, feel free to close this tab.
+
 ---
 
 ## Technical Specifications & Protocol Architecture

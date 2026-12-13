@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Sidebar, MobileNav } from './components/Sidebar';
 import { Header } from './components/Header';
+import { AiDisclaimer } from './components/AiDisclaimer';
 import { BackupPanel } from './components/BackupPanel';
 import { LogViewer } from './components/LogViewer';
 import { FnWinRepairWidget } from './components/FnWinRepairWidget';
@@ -411,6 +412,8 @@ export function App() {
               onRefreshSettings={() => void webhid.refreshDeviceSettings()}
             />
           )}
+
+          <AiDisclaimer />
         </div>
       </div>
 
