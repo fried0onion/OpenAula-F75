@@ -27,9 +27,9 @@ export class ErrorBoundary extends React.Component<
 
     return (
       <div className="min-h-screen bg-app text-ink flex items-center justify-center p-8">
-        <div className="max-w-lg w-full rounded-2xl border border-rose-500/40 bg-panel p-6 space-y-4">
+        <div className="max-w-lg w-full rounded-2xl border border-danger/40 bg-panel p-6 space-y-4">
           <div>
-            <div className="text-[10px] font-mono tracking-widest text-rose-400 uppercase">
+            <div className="text-[10px] font-mono tracking-widest text-danger uppercase">
               OpenAula
             </div>
             <h1 className="text-xl font-bold text-ink mt-1">Something went wrong</h1>
@@ -38,7 +38,7 @@ export class ErrorBoundary extends React.Component<
               screen. Reload to continue.
             </p>
           </div>
-          <pre className="max-h-40 overflow-auto rounded-lg bg-panel-2 border border-line p-3 text-[11px] font-mono text-rose-300 whitespace-pre-wrap break-all">
+          <pre className="max-h-40 overflow-auto rounded-lg bg-panel-2 border border-line p-3 text-[11px] font-mono text-danger whitespace-pre-wrap break-all">
             {this.state.message || 'Unknown error'}
           </pre>
           <button

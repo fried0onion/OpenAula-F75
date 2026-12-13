@@ -1,51 +1,104 @@
 import React from 'react';
+import { Unplug, Usb } from 'lucide-react';
 import { ThemeToggle } from './ThemeToggle';
+import { NAV_BY_ID, type TabId } from '../navigation';
 import type { LinkKind } from '../services/transport';
 
 interface HeaderProps {
+  activeTab: TabId;
   isConnected: boolean;
-  modifiedCount: number;
+  isConnecting: boolean;
+  detectedModel: string;
   linkKind: LinkKind | null;
+  battery: number | null;
+  batteryCharging: boolean;
   diagnosticsRecording: boolean;
+  onConnect: () => void;
+  onDisconnect: () => void;
 }
 
 export const Header: React.FC<HeaderProps> = ({
+  activeTab,
   isConnected,
+  isConnecting,
+  detectedModel,
   linkKind,
+  battery,
+  batteryCharging,
   diagnosticsRecording,
+  onConnect,
+  onDisconnect,
 }) => {
+  const page = NAV_BY_ID[activeTab];
   const linkLabel = linkKind === 'wireless' ? '2.4 GHz' : linkKind === 'wired' ? 'USB' : null;
+  const batteryLevel = battery !== null ? Math.max(0, Math.min(100, battery)) : null;
 
   return (
-    <header className="px-10 pt-8 pb-6 flex items-start justify-between bg-app">
-      <div className="space-y-1">
-        <p className="text-[10px] font-mono tracking-[0.25em] text-ink-mute uppercase font-semibold">
-          Mech
-        </p>
-        <h1 className="text-5xl font-extrabold tracking-tight text-ink">
-          AULA F75
-        </h1>
+    <header className="topbar">
+      <div>
+        <h1>{page.title}</h1>
+        <p className="page-sub">{page.subtitle}</p>
       </div>
 
-      <div className="flex items-center gap-3 pt-2">
-        <div
-          className={`w-2 h-2 rounded-full ${isConnected
-            ? 'bg-emerald-400 shadow-[0_0_8px_#22c55e]'
-            : 'bg-ink-mute'
-            }`}
-        />
-        <span className="text-xs font-semibold text-ink-soft">
-          {isConnected ? `Connected${linkLabel ? ` · ${linkLabel}` : ''}` : 'Disconnected'}
-        </span>
-        {diagnosticsRecording && (
-          <div
-            className="w-2 h-2 rounded-full bg-orange-400 shadow-[0_0_8px_#fb923c] animate-pulse ml-1"
-            title="Diagnostics capture active"
-          />
-        )}
-        <div className="ml-2">
-          <ThemeToggle />
+      <div className="top-actions">
+        <div className="status" title={isConnected ? detectedModel : 'No keyboard connected'}>
+          <div>
+            <span
+              className={`dot ${isConnecting ? 'rec' : isConnected ? 'on' : ''}`}
+              aria-hidden="true"
+            />
+            <span className="device-name">
+              {isConnecting ? 'Connecting…' : isConnected ? detectedModel : 'Not connected'}
+            </span>
+          </div>
+          {isConnected && linkLabel && (
+            <div className="mono" style={{ fontSize: '0.7rem' }}>
+              {linkLabel}
+            </div>
+          )}
+          {batteryLevel !== null && !batteryCharging && (
+            <div>
+              <span className={`battery-cell ${batteryLevel <= 20 ? 'low' : batteryLevel <= 50 ? 'mid' : ''}`}>
+                <i style={{ width: `${Math.max(6, batteryLevel)}%` }} />
+              </span>
+              {batteryLevel}%
+            </div>
+          )}
+          {batteryCharging && (
+            <div>
+              <span className="battery-cell">
+                <i style={{ width: '100%' }} />
+              </span>
+              Charging
+            </div>
+          )}
+          {diagnosticsRecording && (
+            <div>
+              <span className="dot rec" aria-hidden="true" />
+              Recording
+            </div>
+          )}
         </div>
+
+        <ThemeToggle />
+
+        {isConnected ? (
+          <button type="button" className="btn" onClick={onDisconnect} title="Disconnect the keyboard">
+            <Unplug size={15} strokeWidth={1.8} />
+            <span className="connect-label">Disconnect</span>
+          </button>
+        ) : (
+          <button
+            type="button"
+            className="btn primary"
+            onClick={onConnect}
+            disabled={isConnecting}
+            title="Open the WebHID device picker"
+          >
+            <Usb size={15} strokeWidth={1.8} />
+            <span className="connect-label">{isConnecting ? 'Connecting…' : 'Connect'}</span>
+          </button>
+        )}
       </div>
     </header>
   );

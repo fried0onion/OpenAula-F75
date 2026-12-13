@@ -29,30 +29,17 @@ export const ThemeToggle: React.FC = () => {
 
   return (
     <button
+      type="button"
       onClick={() => setTheme(nextTheme)}
       title={`Switch to ${nextTheme} theme`}
       aria-label={`Switch to ${nextTheme} theme`}
-      className="group relative flex items-center gap-2 px-3 py-2 rounded-xl border border-line bg-panel text-ink-soft hover:text-ink hover:border-line-strong transition-all duration-200"
+      className="icon-btn"
     >
-      <span className="relative flex items-center justify-center w-4 h-4">
-        <Sun
-          className={`absolute w-4 h-4 transition-all duration-300 ${
-            theme === 'dark'
-              ? 'rotate-0 scale-100 opacity-100'
-              : '-rotate-90 scale-0 opacity-0'
-          }`}
-        />
-        <Moon
-          className={`absolute w-4 h-4 transition-all duration-300 ${
-            theme === 'light'
-              ? 'rotate-0 scale-100 opacity-100'
-              : 'rotate-90 scale-0 opacity-0'
-          }`}
-        />
-      </span>
-      <span className="hidden sm:inline text-[11px] font-semibold">
-        {theme === 'dark' ? 'Light' : 'Dark'}
-      </span>
+      {theme === 'dark' ? (
+        <Sun size={17} strokeWidth={1.8} />
+      ) : (
+        <Moon size={17} strokeWidth={1.8} />
+      )}
     </button>
   );
 };

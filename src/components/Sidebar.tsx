@@ -1,138 +1,86 @@
 import React from 'react';
-import { LayoutDashboard, ShieldAlert, Terminal, Palette, Keyboard } from 'lucide-react';
-import type { LinkKind } from '../services/transport';
+import { Code2 } from 'lucide-react';
+import { NAV_ITEMS, type TabId } from '../navigation';
 
 interface SidebarProps {
-  activeTab: string;
-  setActiveTab: (tab: string) => void;
-  isConnected: boolean;
-  isConnecting: boolean;
-  detectedModel: string;
-  linkKind: LinkKind | null;
-  battery: number | null;
-  batteryCharging: boolean;
-  diagnosticsRecording: boolean;
-  onConnect: () => void;
+  activeTab: TabId;
+  setActiveTab: (tab: TabId) => void;
 }
 
-export const Sidebar: React.FC<SidebarProps> = ({
-  activeTab,
-  setActiveTab,
-  isConnected,
-  isConnecting,
-  detectedModel,
-  linkKind,
-  battery,
-  batteryCharging,
-  diagnosticsRecording,
-  onConnect,
-}) => {
-  const navItems = [
-    { id: 'overview', label: 'Overview', icon: LayoutDashboard },
-    { id: 'rgb', label: 'RGB Lighting', icon: Palette },
-    { id: 'shortcuts', label: 'Shortcuts', icon: Keyboard },
-    { id: 'backup', label: 'Backup & Recovery', icon: ShieldAlert },
-    { id: 'logs', label: 'Diagnostics', icon: Terminal },
-  ];
+const BrandMark: React.FC = () => (
+  <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true">
+    <rect x="1.5" y="1.5" width="29" height="29" rx="8" fill="var(--color-panel-2)" stroke="var(--color-line-strong)" />
+    <rect x="7" y="9" width="5" height="5" rx="1.4" fill="#ff5c8a" />
+    <rect x="14" y="9" width="5" height="5" rx="1.4" fill="#f5b942" />
+    <rect x="21" y="9" width="4" height="5" rx="1.4" fill="#4ade80" />
+    <rect x="7" y="16" width="11" height="5" rx="1.4" fill="var(--color-ink-soft)" opacity="0.55" />
+    <rect x="20" y="16" width="5" height="5" rx="1.4" fill="#7aa7ff" />
+  </svg>
+);
 
-  return (
-    <aside className="w-60 bg-sidebar border-r border-line-soft flex flex-col justify-between p-6 shrink-0 min-h-screen">
-      <div className="space-y-8">
-        {/* Top Logo - OpenMouse Style */}
-        <div className="px-1 pt-1">
-          <h1 className="font-bold text-lg text-ink tracking-tight">
-            Open <span className="text-[10px] text-ink-mute font-mono font-normal ml-1">/ AULA</span>
-          </h1>
-        </div>
+export const Sidebar: React.FC<SidebarProps> = ({ activeTab, setActiveTab }) => (
+  <aside className="sidebar">
+    <a className="brand" href="#overview" onClick={() => setActiveTab('overview')}>
+      <BrandMark />
+      <span>
+        <strong>OpenAula</strong>
+        <small>AULA F75 control</small>
+      </span>
+    </a>
 
-        {/* CONNECTED DEVICE Card */}
-        <div className="space-y-2.5">
-          <div className="text-[10px] font-mono tracking-widest text-ink-mute uppercase px-1 font-medium">
-            CONNECTED DEVICE
-          </div>
-
-          <div
-            onClick={onConnect}
-            className="bg-panel border border-line hover:border-line-strong rounded-xl p-3.5 cursor-pointer transition-all space-y-1 group"
+    <nav className="nav" role="tablist" aria-label="Sections">
+      {NAV_ITEMS.map((item) => {
+        const Icon = item.icon;
+        const active = activeTab === item.id;
+        return (
+          <button
+            key={item.id}
+            type="button"
+            role="tab"
+            aria-selected={active}
+            className={active ? 'active' : ''}
+            onClick={() => setActiveTab(item.id)}
           >
-            <div className="flex items-center gap-2.5">
-              <div className="flex items-center gap-1.5">
-                <div
-                  className={`w-2 h-2 rounded-full ${
-                    isConnecting
-                      ? 'bg-amber-400 shadow-[0_0_8px_#f59e0b] animate-pulse'
-                      : isConnected
-                      ? 'bg-emerald-400 shadow-[0_0_8px_#22c55e]'
-                      : 'bg-ink-mute'
-                  }`}
-                />
-                {diagnosticsRecording && (
-                  <div
-                    className="w-2 h-2 rounded-full bg-orange-400 shadow-[0_0_8px_#fb923c] animate-pulse"
-                    title="Diagnostics capture active"
-                  />
-                )}
-              </div>
-              <span className="text-xs font-semibold text-ink group-hover:text-ink truncate">
-                {isConnecting ? 'Opening device picker…' : isConnected ? detectedModel : 'AULA F75'}
-              </span>
-            </div>
+            <Icon size={18} strokeWidth={1.8} />
+            <span className="nav-label">{item.label}</span>
+          </button>
+        );
+      })}
+    </nav>
 
-            <p className="text-[11px] text-ink-soft pl-4 font-normal">
-              {isConnecting
-                ? 'Select the keyboard in the browser dialog'
-                : isConnected
-                ? `${linkKind === 'wireless' ? '2.4 GHz receiver' : 'USB wired'}${
-                    batteryCharging
-                      ? ' · Charging'
-                      : battery !== null
-                      ? ` · ${battery}%`
-                      : ''
-                  }`
-                : 'Click to Connect'}
-            </p>
-          </div>
-        </div>
+    <div className="sidebar-foot">
+      <a
+        href="https://github.com/fried0onion/OpenAula-F75"
+        target="_blank"
+        rel="noreferrer"
+        title="Source on GitHub"
+      >
+        <Code2 size={14} strokeWidth={1.8} />
+        source
+      </a>
+      <span className="version">webhid</span>
+    </div>
+  </aside>
+);
 
-        {/* Navigation List */}
-        <nav className="space-y-1">
-          {navItems.map((item) => {
-            const isActive = activeTab === item.id;
-            const Icon = item.icon;
-            return (
-              <button
-                key={item.id}
-                onClick={() => setActiveTab(item.id)}
-                className={`w-full text-left px-3.5 py-2.5 rounded-lg text-xs transition-all flex items-center gap-2.5 group ${
-                  isActive
-                    ? 'bg-raised text-ink font-semibold border border-line-strong shadow-sm'
-                    : 'text-ink-soft hover:text-ink font-medium hover:bg-panel'
-                }`}
-              >
-                <Icon
-                  className={`w-4 h-4 transition-colors ${
-                    isActive ? 'text-ink' : 'text-ink-mute group-hover:text-ink'
-                  }`}
-                />
-                {item.label}
-              </button>
-            );
-          })}
-        </nav>
-      </div>
-
-      {/* Bottom Footer Info */}
-      <div className="space-y-1 pt-6 px-1 border-t border-line-soft">
-        <p className="text-[10px] text-ink-mute font-mono">Interface concept</p>
-        <a
-          href="https://openaulaf75.vercel.app"
-          target="_blank"
-          rel="noreferrer"
-          className="block text-xs text-ink-soft hover:text-ink cursor-pointer transition-colors"
+export const MobileNav: React.FC<SidebarProps> = ({ activeTab, setActiveTab }) => (
+  <nav className="bottom-nav" role="tablist" aria-label="Sections">
+    {NAV_ITEMS.map((item) => {
+      const Icon = item.icon;
+      const active = activeTab === item.id;
+      return (
+        <button
+          key={item.id}
+          type="button"
+          role="tab"
+          aria-selected={active}
+          className={active ? 'active' : ''}
+          onClick={() => setActiveTab(item.id)}
         >
-          Back to website
-        </a>
-      </div>
-    </aside>
-  );
-};
+          <Icon size={18} strokeWidth={1.8} />
+          {item.label}
+        </button>
+      );
+    })}
+  </nav>
+);

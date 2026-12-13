@@ -205,7 +205,7 @@ export const KeyRemapPanel: React.FC<KeyRemapPanelProps> = ({
               </span>
             )}
             {layer === 1 && (
-              <span className="text-[10px] font-mono text-fuchsia-300">
+              <span className="text-[10px] font-mono text-info">
                 Fn + key · 2.4 GHz
               </span>
             )}
@@ -216,12 +216,12 @@ export const KeyRemapPanel: React.FC<KeyRemapPanelProps> = ({
           <div className="bg-raised border border-line-strong text-ink font-mono text-xs px-3 py-1.5 rounded-lg flex items-center gap-2">
             <span>Matrix #{selectedMatrixIdx}</span>
             <span className="text-ink-mute">|</span>
-            <span className="text-cyan-400 font-bold">{currentLabel}</span>
+            <span className="text-accent font-bold">{currentLabel}</span>
           </div>
           {isModified && (
             <button
               onClick={() => onResetKey(selectedMatrixIdx)}
-              className="text-xs text-rose-400 hover:text-rose-300 font-mono font-semibold"
+              className="text-xs text-danger hover:text-danger font-mono font-semibold"
             >
               Reset Key
             </button>
@@ -347,42 +347,42 @@ export const KeyRemapPanel: React.FC<KeyRemapPanelProps> = ({
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              <label className="flex items-center gap-2.5 bg-raised p-3 rounded-lg border border-line-strong cursor-pointer hover:border-cyan-500/50 transition-all">
+              <label className="flex items-center gap-2.5 bg-raised p-3 rounded-lg border border-line-strong cursor-pointer hover:border-accent/50 transition-all">
                 <input
                   type="checkbox"
                   checked={modLCtrl}
                   onChange={(e) => setModLCtrl(e.target.checked)}
-                  className="w-4 h-4 rounded accent-cyan-400"
+                  className="w-4 h-4 rounded accent-[var(--color-accent)]"
                 />
                 <span className="text-xs font-mono font-bold text-ink">Left Ctrl</span>
               </label>
 
-              <label className="flex items-center gap-2.5 bg-raised p-3 rounded-lg border border-line-strong cursor-pointer hover:border-cyan-500/50 transition-all">
+              <label className="flex items-center gap-2.5 bg-raised p-3 rounded-lg border border-line-strong cursor-pointer hover:border-accent/50 transition-all">
                 <input
                   type="checkbox"
                   checked={modLShift}
                   onChange={(e) => setModLShift(e.target.checked)}
-                  className="w-4 h-4 rounded accent-cyan-400"
+                  className="w-4 h-4 rounded accent-[var(--color-accent)]"
                 />
                 <span className="text-xs font-mono font-bold text-ink">Left Shift</span>
               </label>
 
-              <label className="flex items-center gap-2.5 bg-raised p-3 rounded-lg border border-line-strong cursor-pointer hover:border-cyan-500/50 transition-all">
+              <label className="flex items-center gap-2.5 bg-raised p-3 rounded-lg border border-line-strong cursor-pointer hover:border-accent/50 transition-all">
                 <input
                   type="checkbox"
                   checked={modLAlt}
                   onChange={(e) => setModLAlt(e.target.checked)}
-                  className="w-4 h-4 rounded accent-cyan-400"
+                  className="w-4 h-4 rounded accent-[var(--color-accent)]"
                 />
                 <span className="text-xs font-mono font-bold text-ink">Left Alt</span>
               </label>
 
-              <label className="flex items-center gap-2.5 bg-raised p-3 rounded-lg border border-line-strong cursor-pointer hover:border-cyan-500/50 transition-all">
+              <label className="flex items-center gap-2.5 bg-raised p-3 rounded-lg border border-line-strong cursor-pointer hover:border-accent/50 transition-all">
                 <input
                   type="checkbox"
                   checked={modLWin}
                   onChange={(e) => setModLWin(e.target.checked)}
-                  className="w-4 h-4 rounded accent-cyan-400"
+                  className="w-4 h-4 rounded accent-[var(--color-accent)]"
                 />
                 <span className="text-xs font-mono font-bold text-ink">Win / Cmd</span>
               </label>
@@ -398,7 +398,7 @@ export const KeyRemapPanel: React.FC<KeyRemapPanelProps> = ({
               <select
                 value={shortcutKeyUsage}
                 onChange={(e) => setShortcutKeyUsage(Number(e.target.value))}
-                className="bg-raised border border-line-strong rounded-lg px-4 py-2 text-sm text-ink font-mono focus:outline-none focus:border-cyan-400 flex-1"
+                className="bg-raised border border-line-strong rounded-lg px-4 py-2 text-sm text-ink font-mono focus:outline-none focus:border-accent flex-1"
               >
                 {HID_USAGES.filter((u) => u.usage !== 0x00 && u.category !== 'Modifiers').map((u) => (
                   <option key={u.usage + u.label} value={u.usage}>
@@ -410,9 +410,9 @@ export const KeyRemapPanel: React.FC<KeyRemapPanelProps> = ({
           </div>
 
           {/* Live Shortcut Preview */}
-          <div className="bg-cyan-500/10 border border-cyan-500/30 rounded-xl p-4 flex items-center justify-between">
+          <div className="bg-accent/10 border border-accent/30 rounded-xl p-4 flex items-center justify-between">
             <div>
-              <div className="text-[10px] font-mono text-cyan-400 uppercase tracking-widest">
+              <div className="text-[10px] font-mono text-accent uppercase tracking-widest">
                 Shortcut Preview
               </div>
               <div className="text-lg font-bold font-mono text-ink mt-1">
@@ -422,7 +422,7 @@ export const KeyRemapPanel: React.FC<KeyRemapPanelProps> = ({
 
             <button
               onClick={handleApplyShortcut}
-              className="bg-cyan-400 hover:bg-cyan-300 text-black font-bold px-6 py-2.5 rounded-lg text-xs transition-all shadow-lg shadow-cyan-500/20"
+              className="bg-accent hover:bg-accent text-black font-bold px-6 py-2.5 rounded-lg text-xs transition-all shadow-lg shadow-none"
             >
               Apply Combo Shortcut
             </button>
@@ -443,9 +443,9 @@ export const KeyRemapPanel: React.FC<KeyRemapPanelProps> = ({
               <button
                 key={preset.label}
                 onClick={() => handleApplyPreset(preset.modifiers, preset.key)}
-                className="p-3 bg-raised border border-line-strong hover:border-cyan-500/60 hover:bg-raised rounded-xl text-left transition-all flex flex-col justify-between group"
+                className="p-3 bg-raised border border-line-strong hover:border-accent/60 hover:bg-raised rounded-xl text-left transition-all flex flex-col justify-between group"
               >
-                <div className="text-xs font-bold text-ink group-hover:text-cyan-400 transition-colors">
+                <div className="text-xs font-bold text-ink group-hover:text-accent transition-colors">
                   {preset.label}
                 </div>
                 <div className="text-[11px] font-mono text-ink-soft mt-1 font-semibold">
