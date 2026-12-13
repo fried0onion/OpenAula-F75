@@ -124,9 +124,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
       {/* Bottom Footer Info */}
       <div className="space-y-1 pt-6 px-1 border-t border-line-soft">
         <p className="text-[10px] text-ink-mute font-mono">Interface concept</p>
-        <p className="text-xs text-ink-soft hover:text-ink cursor-pointer transition-colors">
+        <a
+          href="https://openaulaf75.vercel.app"
+          target="_blank"
+          rel="noreferrer"
+          className="block text-xs text-ink-soft hover:text-ink cursor-pointer transition-colors"
+        >
           Back to website
-        </p>
+        </a>
       </div>
     </aside>
   );

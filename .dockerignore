@@ -1,0 +1,24 @@
+# Version control and CI
+.git
+.github
+
+# Dependencies and build output
+node_modules
+dist
+coverage
+*.tsbuildinfo
+
+# Local environment and generated diagnostics
+.env
+.env.*
+!.env.example
+openaula-diagnostics-*.json
+openaula-debug-*.json
+public/dump/auto_capture_*.json
+public.zip
+
+# Logs and editor/OS files
+*.log
+.DS_Store
+.vscode
+.idea
