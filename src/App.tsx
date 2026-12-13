@@ -1,24 +1,25 @@
-import { useState, useEffect } from 'react';
-import { Sidebar } from './components/Sidebar';
+import { useEffect, useState } from 'react';
+import { Sidebar, MobileNav } from './components/Sidebar';
 import { Header } from './components/Header';
-import { KeyboardGrid } from './components/KeyboardGrid';
-import { KeyRemapPanel } from './components/KeyRemapPanel';
+import { AiDisclaimer } from './components/AiDisclaimer';
 import { BackupPanel } from './components/BackupPanel';
 import { LogViewer } from './components/LogViewer';
-import { Overview } from './components/Overview';
-import { LiveInputWidget } from './components/LiveInputWidget';
 import { FnWinRepairWidget } from './components/FnWinRepairWidget';
-import { RgbControlPanel } from './components/RgbControlPanel';
 import { ShortcutsPanel } from './components/ShortcutsPanel';
+import { OverviewPage } from './pages/OverviewPage';
+import { LightingPage } from './pages/LightingPage';
+import { PerKeyPage } from './pages/PerKeyPage';
+import { MacrosPage } from './pages/MacrosPage';
+import { RemapPage } from './pages/RemapPage';
+import { MusicPage } from './pages/MusicPage';
+import { SettingsPage } from './pages/SettingsPage';
+import { isTabId, NAV_ITEMS, type TabId } from './navigation';
 import { webhid, PRISTINE_STAGE5_MATRIX, type WebHIDState } from './services/webhid';
 import { encodeKeyRecordBytes, parseKeyRecordUsage, type KeyRecord } from './types/hid';
 import { inputManager } from './services/inputManager';
 import { rgbService } from './services/rgbService';
 import { DebugCapturePanel } from './debug/DebugCapturePanel';
-import {
-  stopDebugRecording,
-  subscribeDebugRecording,
-} from './debug/debugLog';
+import { stopDebugRecording, subscribeDebugRecording } from './debug/debugLog';
 
 const isRecordModified = (record: KeyRecord): boolean =>
   record.bytes.some((byte, index) => byte !== record.originalBytes[index]);
@@ -31,12 +32,16 @@ const countModifiedRecords = (records: Map<number, KeyRecord>): number => {
   return count;
 };
 
+const readTabFromHash = (): TabId => {
+  const hash = typeof window !== 'undefined' ? window.location.hash.replace(/^#/, '') : '';
+  return isTabId(hash) ? hash : 'overview';
+};
+
 export function App() {
-  const [activeTab, setActiveTab] = useState<string>('overview');
-  const [selectedMatrixIdx, setSelectedMatrixIdx] = useState<number | null>(9); // Default select 'A' (matrix 9)
+  const [activeTab, setActiveTab] = useState<TabId>(readTabFromHash);
+  const [selectedMatrixIdx, setSelectedMatrixIdx] = useState<number | null>(9);
   const [selectedLayer, setSelectedLayer] = useState<0 | 1>(0);
-  
-  // State from webhid service
+
   const [hidState, setHidState] = useState<WebHIDState>({
     isConnected: false,
     isConnecting: false,
@@ -63,13 +68,52 @@ export function App() {
 
   useEffect(() => subscribeDebugRecording(setDiagnosticsRecording), []);
 
+  const selectTab = (tab: TabId) => {
+    setActiveTab(tab);
+    if (typeof window !== 'undefined') {
+      const next = tab === 'overview' ? window.location.pathname : `#${tab}`;
+      window.history.replaceState(null, '', next);
+    }
+  };
+
+  useEffect(() => {
+    const onHashChange = () => setActiveTab(readTabFromHash());
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
+
+  // Number keys switch sections, matching the compact desktop app pattern.
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+      const target = event.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+      if (event.key === '0') {
+        selectTab(NAV_ITEMS[9].id);
+        return;
+      }
+      const index = Number(event.key) - 1;
+      if (index >= 0 && index < 9) selectTab(NAV_ITEMS[index].id);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
   useEffect(() => {
     if (hidState.linkKind !== 'wireless' || !hidState.table1Available) {
       setSelectedLayer(0);
     }
   }, [hidState.linkKind, hidState.table1Available]);
 
-  // Initialize base and Fn-layer records from the pristine matrix initially
+  // Initialize base and Fn-layer records from the pristine matrix initially.
   useEffect(() => {
     const buildRecords = (table: number[]) => {
       const records = new Map<number, KeyRecord>();
@@ -102,13 +146,9 @@ export function App() {
     }));
   }, []);
 
-  // Subscribe to webhid controller updates
   useEffect(() => {
     const unsubscribe = webhid.subscribe((update) => {
-      setHidState((prev) => ({
-        ...prev,
-        ...update,
-      }));
+      setHidState((prev) => ({ ...prev, ...update }));
 
       if (update.isConnected === false) {
         inputManager.detachWebHIDDevice();
@@ -135,7 +175,7 @@ export function App() {
       if (webhid.linkKind === 'wired') {
         inputManager.attachWebHIDDevice(device);
       }
-      // Lighting now goes through the shared transport, so both links attach.
+      // Lighting goes through the shared transport, so both links attach.
       rgbService.attachDevice(device);
       if (webhid.linkKind === 'wireless') {
         webhid.log(
@@ -145,8 +185,7 @@ export function App() {
     }
   };
 
-  const recordsForLayer =
-    selectedLayer === 1 ? hidState.fnRecords : hidState.records;
+  const recordsForLayer = selectedLayer === 1 ? hidState.fnRecords : hidState.records;
   const layerLabel = selectedLayer === 1 ? 'Fn layer' : 'base layer';
 
   const updateRecordLocally = (
@@ -173,11 +212,7 @@ export function App() {
   };
 
   const handleApplyRemap = async (matrixIdx: number, newUsage: number) => {
-    const success = await webhid.writeKeyRemap(
-      matrixIdx,
-      newUsage,
-      selectedLayer,
-    );
+    const success = await webhid.writeKeyRemap(matrixIdx, newUsage, selectedLayer);
     if (success) {
       updateRecordLocally(selectedLayer, matrixIdx, encodeKeyRecordBytes(newUsage));
     }
@@ -187,20 +222,15 @@ export function App() {
     matrixIdx: number,
     rawBytes: [number, number, number, number],
   ) => {
-    const success = await webhid.writeKeyRemapRaw(
-      matrixIdx,
-      rawBytes,
-      selectedLayer,
-    );
+    const success = await webhid.writeKeyRemapRaw(matrixIdx, rawBytes, selectedLayer);
     if (success) {
       updateRecordLocally(selectedLayer, matrixIdx, rawBytes);
     }
   };
 
   const handleSwapWinAlt = async () => {
-    // Win/Alt swapping is a base-layer operation.
-    const currentWin = hidState.records.get(11)?.hidUsage || 0xE3;
-    const currentAlt = hidState.records.get(17)?.hidUsage || 0xE2;
+    const currentWin = hidState.records.get(11)?.hidUsage || 0xe3;
+    const currentAlt = hidState.records.get(17)?.hidUsage || 0xe2;
 
     if (await webhid.writeKeyRemap(11, currentAlt, 0)) {
       updateRecordLocally(0, 11, encodeKeyRecordBytes(currentAlt));
@@ -214,7 +244,6 @@ export function App() {
   const handleResetKey = async (matrixIdx: number) => {
     const rec = recordsForLayer.get(matrixIdx);
     if (rec) {
-      // Restore the exact baseline record, including combo modifiers.
       await handleApplyComboRemap(matrixIdx, rec.originalBytes);
     }
   };
@@ -222,8 +251,6 @@ export function App() {
   const handleResetAll = async () => {
     if (!confirm(`Reset all ${layerLabel} keys to the session baseline?`)) return;
 
-    // Build the complete baseline table and write it once instead of doing a
-    // read/write/verify cycle for every modified key.
     const tableLength = selectedLayer === 1 ? 504 : 512;
     const table = new Uint8Array(tableLength);
     for (const [idx, rec] of recordsForLayer.entries()) {
@@ -260,115 +287,107 @@ export function App() {
 
   const webHidSupported = typeof navigator !== 'undefined' && 'hid' in navigator;
 
-  const keyboardGridComponent = (
-    <KeyboardGrid
-      selectedMatrixIdx={selectedMatrixIdx}
-      onSelectKey={(idx) => setSelectedMatrixIdx(idx)}
-      records={recordsForLayer}
-      layer={selectedLayer}
-    />
-  );
-
   return (
-    <div className="flex bg-app min-h-screen text-ink antialiased selection:bg-primary selection:text-primary-ink">
-      {/* OpenMouse Left Sidebar */}
-      <Sidebar
-        activeTab={activeTab}
-        setActiveTab={setActiveTab}
-        isConnected={hidState.isConnected}
-        isConnecting={hidState.isConnecting}
-        detectedModel={hidState.detectedModel}
-        linkKind={hidState.linkKind}
-        battery={hidState.battery}
-        batteryCharging={hidState.batteryCharging}
-        diagnosticsRecording={diagnosticsRecording}
-        onConnect={handleConnect}
-      />
+    <div className="app">
+      <Sidebar activeTab={activeTab} setActiveTab={selectTab} />
 
-      {/* Main Right Content Panel */}
-      <div className="flex-1 flex flex-col min-w-0">
-        <Header
-          isConnected={hidState.isConnected}
-          modifiedCount={hidState.modifiedCount}
-          linkKind={hidState.linkKind}
-          diagnosticsRecording={diagnosticsRecording}
-        />
+      <div className="main">
+        <div className="main-inner">
+          <Header
+            activeTab={activeTab}
+            isConnected={hidState.isConnected}
+            isConnecting={hidState.isConnecting}
+            detectedModel={hidState.detectedModel}
+            linkKind={hidState.linkKind}
+            battery={hidState.battery}
+            batteryCharging={hidState.batteryCharging}
+            diagnosticsRecording={diagnosticsRecording}
+            onConnect={handleConnect}
+            onDisconnect={handleDisconnect}
+          />
 
-        <main className="flex-1 px-10 pb-10 space-y-6 overflow-y-auto">
           {!webHidSupported && (
-            <div className="mt-6 rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-xs text-danger">
-              <strong className="font-semibold">WebHID is not available in this browser.</strong>{' '}
-              Use Google Chrome, Microsoft Edge, or Brave over HTTPS or{' '}
-              <span className="font-mono">localhost</span>. Firefox and Safari do not support WebHID.
+            <div
+              className="welcome"
+              style={{ marginBottom: '1rem', borderLeftColor: 'var(--color-danger)' }}
+            >
+              <div>
+                <h2>WebHID is not available in this browser</h2>
+                <p>
+                  Use Google Chrome, Microsoft Edge or Brave over HTTPS or{' '}
+                  <span className="mono">localhost</span>. Firefox and Safari do not support WebHID.
+                </p>
+              </div>
             </div>
           )}
 
           {activeTab === 'overview' && (
-            <div className="space-y-6">
-              <Overview
-                isConnected={hidState.isConnected}
-                isConnecting={hidState.isConnecting}
-                modifiedCount={hidState.modifiedCount}
-                detectedModel={hidState.detectedModel}
-                vendorId={hidState.vendorId}
-                productId={hidState.productId}
-                linkKind={hidState.linkKind}
-                battery={hidState.battery}
-                batteryCharging={hidState.batteryCharging}
-                knobMode={hidState.knobMode}
-                winLocked={hidState.winLocked}
-                sleepTimerUnits={hidState.sleepTimerUnits}
-                onSetKnobMode={(mode) => void webhid.setKnobMode(mode)}
-                onSetWindowsKeyLock={(locked) => void webhid.setWindowsKeyLock(locked)}
-                onSetSleepTimer={(seconds) => void webhid.setSleepTimer(seconds)}
-                onRefreshSettings={() => void webhid.refreshDeviceSettings()}
-                onDisconnect={handleDisconnect}
-                onConnect={handleConnect}
-                keyboardElement={keyboardGridComponent}
-              />
-
-              <LiveInputWidget records={hidState.records} />
-
-              <KeyRemapPanel
-                selectedMatrixIdx={selectedMatrixIdx}
-                records={recordsForLayer}
-                layer={selectedLayer}
-                onSelectLayer={setSelectedLayer}
-                canEditFnLayer={
-                  hidState.linkKind === 'wireless' && hidState.table1Available
-                }
-                onApplyRemap={handleApplyRemap}
-                onApplyComboRemap={handleApplyComboRemap}
-                onSwapWinAlt={handleSwapWinAlt}
-                onResetKey={handleResetKey}
-                onResetAll={handleResetAll}
-              />
-            </div>
+            <OverviewPage
+              isConnected={hidState.isConnected}
+              isConnecting={hidState.isConnecting}
+              modifiedCount={hidState.modifiedCount}
+              detectedModel={hidState.detectedModel}
+              vendorId={hidState.vendorId}
+              productId={hidState.productId}
+              linkKind={hidState.linkKind}
+              battery={hidState.battery}
+              batteryCharging={hidState.batteryCharging}
+              selectedMatrixIdx={selectedMatrixIdx}
+              records={recordsForLayer}
+              onSelectKey={setSelectedMatrixIdx}
+              onConnect={handleConnect}
+            />
           )}
 
-          {activeTab === 'rgb' && (
-            <RgbControlPanel isConnected={hidState.isConnected} linkKind={hidState.linkKind} />
+          {activeTab === 'lighting' && (
+            <LightingPage isConnected={hidState.isConnected} linkKind={hidState.linkKind} />
+          )}
+
+          {activeTab === 'perKey' && <PerKeyPage linkKind={hidState.linkKind} />}
+
+          {activeTab === 'macros' && <MacrosPage />}
+
+          {activeTab === 'remap' && (
+            <RemapPage
+              selectedMatrixIdx={selectedMatrixIdx}
+              records={recordsForLayer}
+              layer={selectedLayer}
+              canEditFnLayer={
+                hidState.linkKind === 'wireless' && hidState.table1Available
+              }
+              onSelectKey={setSelectedMatrixIdx}
+              onSelectLayer={setSelectedLayer}
+              onApplyRemap={handleApplyRemap}
+              onApplyComboRemap={handleApplyComboRemap}
+              onSwapWinAlt={handleSwapWinAlt}
+              onResetKey={handleResetKey}
+              onResetAll={handleResetAll}
+            />
+          )}
+
+          {activeTab === 'music' && (
+            <MusicPage isConnected={hidState.isConnected} linkKind={hidState.linkKind} />
           )}
 
           {activeTab === 'shortcuts' && <ShortcutsPanel />}
 
           {activeTab === 'backup' && (
-            <div className="space-y-6">
-              <FnWinRepairWidget onRefresh={() => webhid.readMatrixData()} />
+            <div className="stack">
+              <FnWinRepairWidget onRefresh={() => void webhid.readMatrixData()} />
               <BackupPanel
                 matrixData={hidState.matrixData}
                 vendorId={hidState.vendorId}
                 productId={hidState.productId}
-                onRefresh={() => webhid.readMatrixData()}
+                onRefresh={() => void webhid.readMatrixData()}
               />
             </div>
           )}
 
-          {activeTab === 'logs' && (
-            <div className="space-y-6">
+          {activeTab === 'diagnostics' && (
+            <div className="stack">
               <LogViewer
                 logs={hidState.logs}
-                onClear={() => setHidState((p) => ({ ...p, logs: [] }))}
+                onClear={() => setHidState((prev) => ({ ...prev, logs: [] }))}
               />
               <DebugCapturePanel
                 isConnected={hidState.isConnected}
@@ -376,8 +395,29 @@ export function App() {
               />
             </div>
           )}
-        </main>
+
+          {activeTab === 'settings' && (
+            <SettingsPage
+              isConnected={hidState.isConnected}
+              detectedModel={hidState.detectedModel}
+              vendorId={hidState.vendorId}
+              productId={hidState.productId}
+              linkKind={hidState.linkKind}
+              knobMode={hidState.knobMode}
+              winLocked={hidState.winLocked}
+              sleepTimerUnits={hidState.sleepTimerUnits}
+              onSetKnobMode={(mode) => void webhid.setKnobMode(mode)}
+              onSetWindowsKeyLock={(locked) => void webhid.setWindowsKeyLock(locked)}
+              onSetSleepTimer={(seconds) => void webhid.setSleepTimer(seconds)}
+              onRefreshSettings={() => void webhid.refreshDeviceSettings()}
+            />
+          )}
+
+          <AiDisclaimer />
+        </div>
       </div>
+
+      <MobileNav activeTab={activeTab} setActiveTab={selectTab} />
     </div>
   );
 }

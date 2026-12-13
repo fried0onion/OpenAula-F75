@@ -68,10 +68,10 @@ export const LiveInputWidget: React.FC<LiveInputWidgetProps> = ({ records }) => 
     <div className="space-y-4">
       {/* Live Input Panel */}
       <div className="bg-panel border border-line rounded-2xl p-5 space-y-4 shadow-xl">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse" />
-            <span className="text-[10px] font-mono tracking-widest text-ink-soft uppercase font-medium">
+            <span className="w-2 h-2 rounded-full bg-accent animate-pulse" />
+            <span className="eyebrow">
               LIVE INPUT VISUALIZER
             </span>
           </div>
@@ -82,7 +82,7 @@ export const LiveInputWidget: React.FC<LiveInputWidgetProps> = ({ records }) => 
               onClick={() => setShowDebugger(!showDebugger)}
               className="px-2.5 py-1 rounded bg-raised border border-line-strong text-[11px] font-mono text-ink-soft hover:text-ink flex items-center gap-1.5 transition-all"
             >
-              <Terminal className="w-3 h-3 text-cyan-400" />
+              <Terminal className="w-3 h-3 text-accent" />
               HID Debugger
             </button>
           </div>
@@ -92,15 +92,15 @@ export const LiveInputWidget: React.FC<LiveInputWidgetProps> = ({ records }) => 
         <div className="bg-app border border-line-soft rounded-xl p-6 text-center space-y-2 relative overflow-hidden min-h-[96px] flex flex-col items-center justify-center">
           {formattedCombo ? (
             <div className="space-y-1">
-              <div className="text-2xl font-extrabold text-ink tracking-tight font-mono animate-pulse">
+              <div className="text-2xl font-bold text-ink tracking-tight font-mono animate-pulse">
                 {formattedCombo}
               </div>
 
               {mappedCombo && mappedCombo !== formattedCombo && (
-                <div className="text-xs font-mono text-amber-400 flex items-center justify-center gap-1.5">
+                <div className="text-xs font-mono text-warning flex items-center justify-center gap-1.5">
                   <span>Physical {formattedCombo}</span>
                   <span>&rarr;</span>
-                  <span className="font-bold text-cyan-400">Mapped {mappedCombo}</span>
+                  <span className="font-bold text-accent">Mapped {mappedCombo}</span>
                 </div>
               )}
             </div>
@@ -146,7 +146,7 @@ export const LiveInputWidget: React.FC<LiveInputWidgetProps> = ({ records }) => 
         <div className="bg-app border border-line-soft rounded-2xl p-5 space-y-3 font-mono">
           <div className="flex items-center justify-between border-b border-line-soft pb-3">
             <span className="text-xs font-bold text-ink flex items-center gap-2">
-              <Zap className="w-4 h-4 text-cyan-400" />
+              <Zap className="w-4 h-4 text-accent" />
               HID Input Packet Debugger (DOM / WebHID)
             </span>
             <span className="text-[10px] text-ink-mute">Read-Only Observer</span>
@@ -159,12 +159,12 @@ export const LiveInputWidget: React.FC<LiveInputWidgetProps> = ({ records }) => 
               debugLogs.map((log, i) => (
                 <div key={i} className="flex items-center justify-between text-[11px] hover:bg-panel p-1 rounded">
                   <span className="text-ink-mute">{log.timestamp}</span>
-                  <span className={log.source === 'DOM' ? 'text-cyan-400' : 'text-emerald-400'}>
+                  <span className={log.source === 'DOM' ? 'text-accent' : 'text-success'}>
                     [{log.source}]
                   </span>
                   <span className="text-ink font-bold">{log.code}</span>
                   <span className="text-ink-soft">key: "{log.key}"</span>
-                  <span className="text-amber-300">
+                  <span className="text-warning">
                     {log.matrixIdx !== null && log.matrixIdx !== undefined ? `Matrix #${log.matrixIdx}` : ''}
                   </span>
                   {log.rawHex && <span className="text-ink-mute text-[10px]">{log.rawHex}</span>}

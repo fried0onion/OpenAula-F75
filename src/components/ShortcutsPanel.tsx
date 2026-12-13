@@ -194,7 +194,7 @@ const GroupCard: React.FC<{ group: ShortcutGroup; count: number }> = ({
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="text-sm font-bold text-ink">{group.title}</h2>
+            <h2 className="card-title">{group.title}</h2>
             <span className="text-[10px] font-mono text-ink-mute bg-raised border border-line-soft rounded-full px-2 py-0.5">
               {count}
             </span>
@@ -291,10 +291,10 @@ export const ShortcutsPanel: React.FC = () => {
               <span className="font-mono text-sm font-bold text-ink">Fn</span>
             </div>
             <div className="min-w-0">
-              <p className="text-[10px] font-mono tracking-[0.25em] text-ink-mute uppercase font-semibold">
+              <p className="eyebrow">
                 On-keyboard reference
               </p>
-              <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-ink mt-1">
+              <h2 className="section-title mt-1">
                 AULA F75 shortcuts
               </h2>
               <p className="text-xs text-ink-soft mt-2 max-w-2xl leading-relaxed">
@@ -323,7 +323,7 @@ export const ShortcutsPanel: React.FC = () => {
 
         <div className="relative mt-6 flex flex-col xl:flex-row xl:items-center gap-3 xl:justify-between">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-[10px] font-mono uppercase tracking-widest text-ink-mute mr-1">
+            <span className="eyebrow mr-1">
               F-row mode
             </span>
             {OS_MODES.map((option) => {
@@ -379,8 +379,8 @@ export const ShortcutsPanel: React.FC = () => {
         <Info className="w-4 h-4 text-accent shrink-0 mt-0.5" />
         <p className="text-[11px] text-ink-soft leading-relaxed">
           <span className="font-semibold text-ink">Tip:</span> the Fn layer itself
-          is remappable. Open <span className="font-semibold text-ink">Overview</span>{' '}
-          and switch the key panel to <span className="font-semibold text-ink">Fn layer</span>{' '}
+          is remappable. Open <span className="font-semibold text-ink">Remap</span>{' '}
+          and switch the layer control to <span className="font-semibold text-ink">Fn layer</span>{' '}
           over the 2.4 GHz receiver. A few shortcuts depend on the keyboard
           revision; if one does not respond, check the printed legends on your
           keycaps.

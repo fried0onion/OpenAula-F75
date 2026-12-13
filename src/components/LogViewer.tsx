@@ -30,16 +30,16 @@ export const LogViewer: React.FC<LogViewerProps> = ({ logs, onClear }) => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-1 border-b border-line-soft">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
-            <span className="text-[10px] font-mono tracking-widest text-emerald-400 uppercase font-medium">
+            <span className="eyebrow text-success">
               REAL-TIME TELEMETRY
             </span>
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-mono bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-mono bg-success/10 text-success border border-success/20">
+              <span className="w-1.5 h-1.5 rounded-full bg-success animate-pulse" />
               LIVE STREAM
             </span>
           </div>
-          <h3 className="text-base font-bold text-ink flex items-center gap-2">
-            <Terminal className="w-4 h-4 text-emerald-400" />
+          <h3 className="card-title flex items-center gap-2">
+            <Terminal className="w-4 h-4 text-success" />
             Diagnostics & WebHID Packet Log
           </h3>
           <p className="text-xs text-ink-soft">
@@ -57,8 +57,8 @@ export const LogViewer: React.FC<LogViewerProps> = ({ logs, onClear }) => {
           >
             {copied ? (
               <>
-                <Check className="w-3.5 h-3.5 text-emerald-400" />
-                <span className="text-emerald-400">Copied</span>
+                <Check className="w-3.5 h-3.5 text-success" />
+                <span className="text-success">Copied</span>
               </>
             ) : (
               <>
@@ -71,10 +71,10 @@ export const LogViewer: React.FC<LogViewerProps> = ({ logs, onClear }) => {
           <button
             onClick={onClear}
             disabled={logs.length === 0}
-            className="px-3 py-1.5 rounded-lg bg-raised hover:bg-chip border border-line-strong hover:border-line-strong text-xs font-semibold text-ink hover:text-rose-300 disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1.5 transition-all shadow-sm group"
+            className="px-3 py-1.5 rounded-lg bg-raised hover:bg-chip border border-line-strong hover:border-line-strong text-xs font-semibold text-ink hover:text-danger disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1.5 transition-all shadow-sm group"
             title="Clear all recorded logs"
           >
-            <Trash2 className="w-3.5 h-3.5 text-ink-soft group-hover:text-rose-400 transition-colors" />
+            <Trash2 className="w-3.5 h-3.5 text-ink-soft group-hover:text-danger transition-colors" />
             Clear Logs
           </button>
         </div>
@@ -104,11 +104,11 @@ export const LogViewer: React.FC<LogViewerProps> = ({ logs, onClear }) => {
                 key={i}
                 className={`py-0.5 px-1.5 rounded flex items-start gap-2 leading-relaxed transition-colors ${
                   isError
-                    ? 'bg-rose-500/10 text-rose-300 border-l-2 border-rose-500 font-semibold'
+                    ? 'bg-danger/10 text-danger border-l-2 border-danger font-semibold'
                     : isSuccess
-                    ? 'text-emerald-400 font-medium'
+                    ? 'text-success font-medium'
                     : isTx
-                    ? 'text-cyan-300 font-medium'
+                    ? 'text-accent font-medium'
                     : 'text-ink-soft hover:bg-panel'
                 }`}
               >

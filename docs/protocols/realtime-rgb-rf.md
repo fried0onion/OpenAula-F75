@@ -183,8 +183,8 @@ A future RF implementation touches these points: **[R]**
 | `rgbService.attachDevice()` | `stopSoftwareAnimation(false)` when `webhid.linkKind !== 'wired'`. |
 | `rgbService.sendDirectFrame()` | Returns `false` unless `webhid.isWired`. |
 | `rgbService.startSoftwareAnimation()` | Logs "requires the wired USB link" and returns unless `webhid.isWired`. |
-| `rgbService` constructor comment | "The RGB studio speaks the wired feature-report protocol only." |
-| `RgbControlPanel.tsx` | Stream tab is disabled for `linkKind === 'wireless'`, and the panel says "wired only". |
+| `rgbService` constructor comment | "Attach is driven explicitly by App after a successful connect; here we only react to disconnects." |
+| `src/pages/MusicPage.tsx` | Launch buttons are disabled for `linkKind === 'wireless'` (and while disconnected), and the page says "wired only". |
 | `README.md` | Capability matrix says software streaming: wireless "No (wired-only)". |
 
 The transport layer itself is not the blocker; the blocker is that RGB streaming
@@ -530,9 +530,8 @@ Practical planning numbers:
   image; it drops the whole frame. **[I]**
 - If frames stop for 1.5–2 s, the firmware effect takes over. This is a hard visual
   discontinuity (custom animation → built-in effect), not a graceful fade. **[V]**
-- The UI must not promise "60 FPS" over RF. The current stream panel's "60 FPS
-  ultra-fluid rainbow" copy is already inaccurate for the wired 22 fps path, and
-  would be more inaccurate for RF. **[R]**
+- The UI must not promise "60 FPS" over RF. The Music page labels the wired
+  stream at roughly 22 fps; RF would be slower still. **[R]**
 
 ### 4.6 What cannot be streamed over RF
 
@@ -1013,7 +1012,7 @@ realtime capability object so tests and diagnostics agree.
 ### Phase 6 — Documentation and cleanup
 
 - Update `README.md` capability matrix.
-- Update the RGB studio copy.
+- Update the Music page copy.
 - Add a troubleshooting entry: "RF stream is choppy / stops" → fewer bands, lower
   fps, move receiver, use cable.
 - Consider auto-selecting wired when both links are available (already the
@@ -1177,7 +1176,8 @@ notes:
 - `src/services/rgbService.ts` — wired planar/direct streaming, 45 ms loop,
   600 ms keepalive, hardware-effect restore.
 - `src/services/webhid.ts` — transport ownership and lighting/per-key wrappers.
-- `src/components/RgbControlPanel.tsx` — stream tab and wireless gating.
+- `src/pages/MusicPage.tsx` — software-stream controls and wired-only gating.
+- `src/pages/LightingPage.tsx` — hardware-effect gallery and colour controls.
 - `README.md` — capability matrix and protocol overview.
 - `tests/protocol.test.ts` — transport/interface detection tests.
 

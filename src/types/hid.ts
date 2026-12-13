@@ -187,7 +187,7 @@ export const AULA_F75_LAYOUT: KeyDefinition[] = [
   { matrixIdx: 80, label: '\\\\', width: 1.5, row: 2, col: 13.5 },
   { matrixIdx: 87, label: 'PgDn', row: 2, col: 15.3, category: 'nav' },
 
-  // Row 3: Caps, ASDFGHJKL, ;, ', Enter, PrtSc
+  // Row 3: Caps, ASDFGHJKL, ;, ', Enter, End
   { matrixIdx: 3, label: 'Caps', width: 1.75, row: 3, col: 0 },
   { matrixIdx: 9, label: 'A', row: 3, col: 1.75 },
   { matrixIdx: 15, label: 'S', row: 3, col: 2.75 },
@@ -201,7 +201,7 @@ export const AULA_F75_LAYOUT: KeyDefinition[] = [
   { matrixIdx: 63, label: ';', row: 3, col: 10.75 },
   { matrixIdx: 69, label: "'", row: 3, col: 11.75 },
   { matrixIdx: 81, label: 'Enter', width: 2.25, row: 3, col: 12.75 }, // Physical Enter = Matrix 81
-  { matrixIdx: 84, label: 'PrtSc', row: 3, col: 15.3, category: 'nav' },
+  { matrixIdx: 84, label: 'End', row: 3, col: 15.3, category: 'nav' },
 
   // Row 4: LShift, ZXCVBNM, ,, ., /, RShift, Up
   { matrixIdx: 4, label: 'LShift', width: 2.25, row: 4, col: 0, category: 'modifier' },
@@ -216,19 +216,18 @@ export const AULA_F75_LAYOUT: KeyDefinition[] = [
   { matrixIdx: 58, label: '.', row: 4, col: 10.25 },
   { matrixIdx: 64, label: '/', row: 4, col: 11.25 },
   { matrixIdx: 70, label: 'RShift', width: 1.75, row: 4, col: 12.25, category: 'modifier' },
-  { matrixIdx: 82, label: '▲', row: 4, col: 14.3, category: 'nav' },
+  { matrixIdx: 82, label: '↑', row: 4, col: 14.9, category: 'nav' },
 
-  // Row 5: LCtrl, Win, LAlt, Space, RAlt, Fn, RCtrl, Left, Down, Right
+  // Row 5: LCtrl, Win, LAlt, Space, RAlt, Fn, Left, Down, Right
   { matrixIdx: 5, label: 'LCtrl', width: 1.25, row: 5, col: 0, category: 'modifier' },
   { matrixIdx: 11, label: 'Win', width: 1.25, row: 5, col: 1.25, category: 'modifier' },
   { matrixIdx: 17, label: 'LAlt', width: 1.25, row: 5, col: 2.5, category: 'modifier' },
   { matrixIdx: 35, label: 'Space', width: 6.25, row: 5, col: 3.75 }, // Physical Space = Matrix 35
   { matrixIdx: 59, label: 'RAlt', width: 1.25, row: 5, col: 10, category: 'modifier' }, // Physical RAlt = Matrix 59
   { matrixIdx: 53, label: 'Fn', width: 1.25, row: 5, col: 11.25, category: 'fn' },
-  { matrixIdx: 71, label: 'RCtrl', width: 1.25, row: 5, col: 12.5, category: 'modifier' },
-  { matrixIdx: 77, label: '◄', row: 5, col: 13.9, category: 'nav' }, // Physical Left = Matrix 77
-  { matrixIdx: 83, label: '▼', row: 5, col: 14.9, category: 'nav' },
-  { matrixIdx: 89, label: '►', row: 5, col: 15.9, category: 'nav' }, // Physical Right = Matrix 89
+  { matrixIdx: 77, label: '←', row: 5, col: 13.9, category: 'nav' }, // Physical Left = Matrix 77
+  { matrixIdx: 83, label: '↓', row: 5, col: 14.9, category: 'nav' },
+  { matrixIdx: 89, label: '→', row: 5, col: 15.9, category: 'nav' }, // Physical Right = Matrix 89
 ];
 
 // Common HID Usages

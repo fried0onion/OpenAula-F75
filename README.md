@@ -12,6 +12,10 @@ This web application operates directly over USB via the W3C WebHID API. It allow
 
 > Deeper protocol notes, firmware behavior, and deferred feature investigations live in [`docs/protocols/`](docs/protocols/README.md).
 
+## AI disclaimer
+
+> **Note:** This project was 100% vibecoded. Nobody is forcing you to clone, run, or use it. If you have philosophical objections to vibecoded software, feel free to close this tab.
+
 ---
 
 ## Technical Specifications & Protocol Architecture
@@ -97,7 +101,7 @@ The knob lives at **byte 26 of the 128-byte lighting/settings block**:
 | `0` | Volume / Media | System volume | Mute / play-pause |
 | `1` | Lighting / RGB | Backlight brightness | Next lighting effect |
 
-The block is read/written with `0x84`/`0x04` over wired USB and `0x44`/`0x04` over the 2.4 GHz receiver. The Overview page exposes a Volume/Lighting toggle; long-pressing the physical knob for ~3 seconds continues to work as the hardware fallback.
+The block is read/written with `0x84`/`0x04` over wired USB and `0x44`/`0x04` over the 2.4 GHz receiver. The Settings page exposes a Volume/Lighting toggle; long-pressing the physical knob for ~3 seconds continues to work as the hardware fallback.
 
 ---
 
@@ -278,7 +282,7 @@ Following the planar packet upload, a CMD `0x04` configuration packet is written
 
 ---
 
-### 5. High-Framerate Software Streaming Animation Engine
+### 5. Software Streaming Animation Engine
 
 The software-driven animation engine streams real-time frames directly from the browser to the keyboard:
 - **Hardware Shader Disablement:** On stream start, CMD `0x04` sets `custom_flag = 1, effect_id = 18`, safely pausing the MCU's internal autonomous shader loop so it does not overwrite host frames.
@@ -296,19 +300,31 @@ The software-driven animation engine streams real-time frames directly from the 
 aula-f75-web/
 ├── src/
 │   ├── components/
-│   │   ├── Sidebar.tsx           # Navigation sidebar with connection status
-│   │   ├── Header.tsx            # Main top bar with live connection state
+│   │   ├── Sidebar.tsx           # 220px section rail + mobile bottom nav
+│   │   ├── Header.tsx            # Page title, connection pill, connect & theme
 │   │   ├── ThemeToggle.tsx       # Persisted dark/light theme switch
-│   │   ├── KeyboardGrid.tsx      # Interactive 75% mechanical grid & LED preview
-│   │   ├── Overview.tsx          # Hardware matrix view & status cards
+│   │   ├── AiDisclaimer.tsx      # Global AI disclaimer banner
+│   │   ├── KeyboardCanvas.tsx    # Canvas stage: select, preview, paint
+│   │   ├── EffectPreview.tsx     # Animated firmware-effect thumbnails
 │   │   ├── KeyRemapPanel.tsx     # Remap inspector, combo encoder & preset picker
 │   │   ├── ShortcutsPanel.tsx    # Searchable Fn shortcut reference by OS mode
-│   │   ├── RgbControlPanel.tsx   # Default/Simple lighting studio
 │   │   ├── FnWinRepairWidget.tsx # Surgical Fn/Win repair toolkit
 │   │   ├── BackupPanel.tsx       # Baseline capture, raw restore & A↔B diff tool
 │   │   ├── LogViewer.tsx         # Real-time WebHID telemetry console
 │   │   ├── LiveInputWidget.tsx   # Live keypress visualizer & HID debugger
 │   │   └── ErrorBoundary.tsx     # UI error fallback
+│   ├── pages/
+│   │   ├── OverviewPage.tsx      # Canvas hero, device/battery/connection cards
+│   │   ├── LightingPage.tsx      # Effect gallery, tune controls & simple mode
+│   │   ├── PerKeyPage.tsx        # Static per-key painter and presets
+│   │   ├── MacrosPage.tsx        # Macros-not-available explainer
+│   │   ├── RemapPage.tsx         # Canvas selection + KeyRemapPanel
+│   │   ├── MusicPage.tsx         # Software-stream animation controls
+│   │   └── SettingsPage.tsx      # Sleep, Win lock, knob mode, device & theme
+│   ├── lib/
+│   │   ├── canvasRenderer.ts     # DPR-aware product/lighting keyboard renderer
+│   │   ├── effects.ts            # Approximate per-key firmware effect frames
+│   │   └── keyboardGeometry.ts   # Logical F75 key rectangles and positions
 │   ├── debug/
 │   │   ├── DebugCapturePanel.tsx # Opt-in local diagnostics capture & JSON export
 │   │   └── debugLog.ts           # Bounded client-side diagnostic log
@@ -319,9 +335,10 @@ aula-f75-web/
 │   │   └── inputManager.ts       # DOM keyboard listener, matrix mapping & history
 │   ├── types/
 │   │   └── hid.ts                # Layout, HID usages, records, sleep presets & bitmasks
-│   ├── App.tsx                   # Layout container, tab router & connect orchestration
+│   ├── App.tsx                   # Shell, hash-synced section state & connect orchestration
+│   ├── navigation.ts             # Ten section definitions (id, label, title, icon)
 │   ├── main.tsx                  # React entry point
-│   └── index.css                 # Design tokens & key animations
+│   └── index.css                 # Design tokens, shell and component styles
 ├── tests/                        # Vitest unit tests
 ├── docs/                         # Protocol investigations and reference notes
 ├── public/
@@ -347,7 +364,7 @@ The codebase is organized into a small set of layers with a one-way dependency f
 
 | Layer | Files | Responsibility |
 | :--- | :--- | :--- |
-| **Presentation** | `App.tsx`, `components/*` | Renders tabs, keyboard grid, remap controls, lighting studio and diagnostics. Holds React-level UI state. |
+| **Presentation** | `App.tsx`, `pages/*`, `components/*` | Renders the ten navigation sections, the canvas stage, remap controls, lighting pages and diagnostics. Holds React-level UI state. |
 | **Controller** | `services/webhid.ts` | Owns the active device, transport, base/Fn keymap state, battery and device settings. Exposes connect/disconnect, layer-aware remapping, verified table writes, Windows lock, sleep timer, knob mode and diff/checksum helpers. |
 | **Transport** | `services/transport.ts` | Abstracts the two physical links behind `KeyboardTransport`. Handles device detection, link preference, packet framing, retries and wake probes. |
 | **Protocol service** | `services/rgbService.ts` | Implements the SinoWealth lighting protocol, per-key planar frames, hardware effect commits and software animation streaming. |
@@ -448,7 +465,7 @@ Single-key remaps and custom shortcuts share this read–modify–write–verify
 
 #### 4. RGB lighting flow
 
-`RgbControlPanel` never touches WebHID directly. It calls `rgbService`, which uses the shared `KeyboardTransport` for both links:
+The lighting pages (`LightingPage`, `PerKeyPage` and `MusicPage`) never touch WebHID directly. They call `rgbService`, which uses the shared `KeyboardTransport` for both links:
 
 - **Configuration sync** — CMD `0x82` queries the model on the wired link; the 128-byte lighting block is read with `0x84` (wired) or `0x44` (2.4 GHz). In the 128-byte block, byte `9` is the custom-mode flag, byte `10` is the active effect ID, byte `15` is the Windows key lock, byte `24` is the sleep timer, byte `26` is the knob mode, and per-effect brightness/speed live at `56 + 2 * effectId`.
 - **Hardware effects** — the modified 128-byte block is written with CMD `0x04`. Wired single-color modes also use the CMD `0x0A` color profile; the 2.4 GHz path writes the effect palette with `0x49/0x09`.
@@ -461,7 +478,7 @@ The resulting `RgbConfigState` carries the active effect, brightness, speed, col
 
 - `inputManager` installs capture-phase `keydown` and `keyup` listeners at startup.
 - `PHYSICAL_CODE_TO_MATRIX` maps browser key codes (for example `KeyA`, `ArrowLeft`, `Space`) to physical matrix indices.
-- Pressed indices feed `KeyboardGrid` and `LiveInputWidget`; completed combinations are added to an eight-entry key history.
+- Pressed indices feed `KeyboardCanvas` and `LiveInputWidget`; completed combinations are added to an eight-entry key history.
 - Debug entries record the source (`DOM` or `WebHID`), key code, mapped matrix index and optional raw report bytes. The debugger keeps the latest 50 entries.
 - On wired links, `App` also attaches a WebHID `inputreport` listener for raw telemetry.
 
@@ -483,7 +500,7 @@ The resulting `RgbConfigState` carries the active effect, brightness, speed, col
 | `table1Available` | Whether Table 1 was actually read. False on the wired link, which exposes Table 0 only. |
 | `records` | `Map<number, KeyRecord>` for matrix slots `0…127`, including raw bytes and current/original usages. |
 | `modifiedCount` | Number of records that differ from the session baseline. |
-| `logs` | Timestamped controller telemetry shown in the Diagnostics tab. |
+| `logs` | Timestamped controller telemetry shown in the Diagnostics section. |
 
 ### Link Capability Matrix
 
@@ -613,7 +630,7 @@ The generated `dist/` folder is static and can be deployed to any static host. W
 
 ### Diagnostics Capture
 
-The **Diagnostics** tab includes an opt-in, client-side capture tool for troubleshooting and issue reports:
+The **Diagnostics** section includes an opt-in, client-side capture tool for troubleshooting and issue reports:
 
 - Capture is **wired-only** and is greyed out until the keyboard is connected over USB.
 - Click **Start capture**, reproduce the problem, then click **Download JSON**. The file contains controller logs, raw HID reports, keycodes, matrix reads, battery status and device settings.
@@ -627,14 +644,14 @@ The **Diagnostics** tab includes an opt-in, client-side capture tool for trouble
 
 ### 1. Connecting the Device
 1. Connect the keyboard either with its USB Type-C cable or through the 2.4 GHz receiver.
-2. Click **Connect HID** in the sidebar or overview panel.
+2. Click **Connect** in the top bar and pick the keyboard or receiver.
 3. Select the keyboard (wired `0x258A:0x010C`) or the receiver (wireless `0x3554:0xFA09`) from the browser popup.
 4. On a wireless link, wake the keyboard with a keypress if the app reports that it is asleep.
 
 > **Capabilities by link:** base-layer key remapping, Fn/Win repair, matrix dumps, battery level, hardware lighting effects, color palettes, static per-key colors, Windows key lock, sleep timer and the diff tool work over both links. Fn-layer remapping is 2.4 GHz-only (Table 1). Software streaming animations remain wired-only because the 2.4 GHz RF link is much slower.
 
 ### 2. Key Remapping
-1. Click any physical key on the virtual 75% keyboard grid to select its matrix index.
+1. Click any physical key on the 75% keyboard canvas to select its matrix index.
 2. Choose a remapping mode:
    - **Single Key Remap:** Select a standard HID keycode from organized category tabs.
    - **Custom Shortcut / Combo:** Select modifier checkboxes (`Ctrl`, `Shift`, `Alt`, `Win`) combined with a key to bind macros like `Ctrl + Shift + C`.
@@ -643,26 +660,24 @@ The **Diagnostics** tab includes an opt-in, client-side capture tool for trouble
 
 **Fn layer:** use the **Base / Fn layer** switch in the remap panel. Fn-layer reading and writing are enabled only over the **2.4 GHz receiver**; the wired interface does not expose Table 1. `Reset All` batches the selected layer into one write.
 
-### 2a. Device Settings, Model & Disconnect
+### 2a. Settings, Model & Disconnect
 - The Overview model card shows the model reported by the keyboard (`0x82` model query on wired; product/receiver name over 2.4 GHz).
-- **Windows key lock** and the **sleep timer** live in the Device Settings section. They are written to the keyboard lighting block and survive reconnects.
-- **Fetch** reads the current Windows lock, sleep timer and knob mode from the lighting block without touching diagnostics capture. Changing a control writes it immediately.
-- **Disconnect** is available from the Connection card and stops the active transport.
+- **Windows key lock**, the **sleep timer** and the **rotary knob mode** live on the **Settings** page. They are written to the keyboard lighting block and survive reconnects.
+- **Fetch current values** reads the lock, sleep timer and knob mode from the lighting block without touching diagnostics capture. Changing a control writes it immediately.
+- **Disconnect** is available from the top bar and stops the active transport.
 
-### 3. RGB Lighting & Animation Studio
-The RGB Studio offers two modes:
+### 3. Lighting, Per-Key & Music
+The lighting tools are split across three sections:
 
-- **Default** — the full studio:
-  - **Hardware Effects:** Switch between built-in shaders, tune speed (0–4) and brightness (1–4), and choose color presets.
-  - **Per-Key Canvas:** Paint individual keys and save the static per-key layout to keyboard flash.
-  - **Software Streaming:** Run dynamic animations over the wired WebHID link (**wired only**).
-- **Simple** — previous/next effect, brightness and speed only. This is the quickest mode for both USB and the 2.4 GHz receiver.
+- **Lighting** — browse built-in effects with animated thumbnail previews, tune speed (0–4) and brightness (1–4), choose spectrum or a single colour, and switch to **Simple** for previous/next effect control.
+- **Per-Key** — paint individual keys with the active brush, apply Fill All / WASD / Rainbow presets, clear the map and save the static layout to keyboard flash.
+- **Music** — run the software streaming engine (`matrix`, `rainbow`, `pulse`, `fire`) over the wired WebHID link. This page drives generated frames, not audio capture.
 
-Over 2.4 GHz, hardware effects, palettes and static per-key colors work. Software streaming is disabled because the RF link is much slower.
+Over 2.4 GHz, hardware effects, palettes and static per-key colours work. Software streaming is disabled because the RF link is much slower.
 
 ### 4. Surgical Fn & Windows Key Repair
 If the physical Fn key or Windows key stops working due to corrupted keymaps:
-- Open the **Backup & Recovery** tab or use the repair widget on the Overview screen.
+- Open the **Backup & Recovery** section.
 - Click **Run Surgical Fn Recovery**. This writes `[13, 0, 0, 0]` strictly to Matrix `#53` without resetting your custom layout.
 - Click **Reset Win Key** to restore Matrix `#11` to `0xE3`.
 
@@ -672,13 +687,13 @@ If the physical Fn key or Windows key stops working due to corrupted keymaps:
 - **Diff Tool:** Capture State A (Windows mode) and State B (Mac mode) to run a byte-for-byte differential analysis over the table range both captures contain, isolating hardware mode flags without false upper-half differences.
 
 ### 6. Battery, Charging & Rotary Knob
-- The **Overview** battery card shows the wireless percentage and a charging icon. Wired mode shows **Charging** with no percentage because the wired interface has no battery query; connect over 2.4 GHz to read the level.
-- The **Rotary Knob** card in Overview switches the knob between **Volume** and **Lighting**. This writes byte 26 of the lighting block over either link.
+- The **Overview** battery card and header status pill show the wireless percentage. Wired mode shows **Charging** with no percentage because the wired interface has no battery query; connect over 2.4 GHz to read the level.
+- The **Settings** page switches the knob between **Volume** and **Lighting**. This writes byte 26 of the lighting block over either link.
 - The physical knob still works independently: rotate to adjust volume/brightness, click to mute/cycle effects, and long-press ~3 seconds to toggle modes.
 
 ### 7. Themes & Shortcuts
 - The **Theme** toggle in the header switches between the dark and light palettes. The choice is stored in `localStorage` and applied before React mounts so the page does not flash.
-- The **Shortcuts** tab is an on-keyboard firmware reference grouped into system/connection, F-row, lighting, navigation and knob controls. The F-row table follows the **Windows / macOS / Android** selector, and the search box filters every group.
+- The **Shortcuts** section is an on-keyboard firmware reference grouped into system/connection, F-row, lighting, navigation and knob controls. The F-row table follows the **Windows / macOS / Android** selector, and the search box filters every group.
 - Shortcuts are handled by the keyboard firmware and work without an OpenAula connection.
 
 ---
@@ -687,6 +702,8 @@ If the physical Fn key or Windows key stops working due to corrupted keymaps:
 
 This project builds upon reverse-engineering research and protocol implementations from the open-source community:
 
+- **[not-ayan/openaula](https://github.com/not-ayan/openaula)**:
+  - Base repository this project was forked from. Original architecture, protocol work and initial configurator UI.
 - **[veysiemrah/aula-rgb-controller](https://github.com/veysiemrah/aula-rgb-controller)** by **Veysi Emrah**:
   - Foundational reverse engineering of the SinoWealth / AULA F87 / F75 lighting protocol.
   - Discovery of the 4-step hardware write sequence (`0x0A` $\to$ `0x84` $\to$ `0x04`), planar RGB memory layout (CMD `0x06`), 14-group LED gap alignments, and direct mode handshakes.

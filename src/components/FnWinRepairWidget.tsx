@@ -46,19 +46,19 @@ export const FnWinRepairWidget: React.FC<FnWinRepairWidgetProps> = ({ onRefresh 
 
   return (
     <div className="bg-panel border border-line rounded-2xl p-6 space-y-5">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2.5">
-          <div className="p-2 rounded-lg bg-amber-500/10 border border-amber-500/20 text-amber-400">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <div className="p-2 rounded-lg bg-warning/10 border border-warning/20 text-warning">
             <Wrench className="w-4 h-4" />
           </div>
           <div>
-            <div className="text-[10px] font-mono tracking-widest text-amber-400 uppercase font-medium">
+            <div className="eyebrow text-warning">
               HARDWARE REPAIR TOOLKIT
             </div>
-            <h3 className="text-base font-bold text-ink mt-0.5">Fn & Windows Key Quick Repair</h3>
+            <h3 className="card-title mt-0.5">Fn & Windows Key Quick Repair</h3>
           </div>
         </div>
-        <span className="text-[10px] font-mono px-2.5 py-1 rounded bg-amber-500/10 text-amber-300 border border-amber-500/20">
+        <span className="text-[10px] font-mono whitespace-nowrap px-2.5 py-1 rounded bg-warning/10 text-warning border border-warning/20">
           Surgical Repair
         </span>
       </div>
@@ -71,11 +71,11 @@ export const FnWinRepairWidget: React.FC<FnWinRepairWidgetProps> = ({ onRefresh 
         {/* Fix 1: Unlock Windows Key */}
         <button
           onClick={handleFixWinKey}
-          className="p-4 rounded-xl bg-raised hover:bg-raised border border-line-strong hover:border-amber-500/40 text-left transition-all space-y-2 group"
+          className="p-4 rounded-xl bg-raised hover:bg-raised border border-line-strong hover:border-warning/40 text-left transition-all space-y-2 group"
         >
           <div className="flex items-center justify-between">
-            <span className="font-bold text-xs text-ink group-hover:text-amber-300 flex items-center gap-1.5">
-              <Command className="w-3.5 h-3.5 text-amber-400" />
+            <span className="font-bold text-xs text-ink group-hover:text-warning flex items-center gap-1.5">
+              <Command className="w-3.5 h-3.5 text-warning" />
               Reset Win Key
             </span>
             <span className="text-[10px] font-mono text-ink-mute">Matrix #11</span>
@@ -88,11 +88,11 @@ export const FnWinRepairWidget: React.FC<FnWinRepairWidgetProps> = ({ onRefresh 
         {/* Fix 2: Restore Fn Key */}
         <button
           onClick={handleRestoreFnKey}
-          className="p-4 rounded-xl bg-raised hover:bg-raised border border-line-strong hover:border-amber-500/40 text-left transition-all space-y-2 group"
+          className="p-4 rounded-xl bg-raised hover:bg-raised border border-line-strong hover:border-warning/40 text-left transition-all space-y-2 group"
         >
           <div className="flex items-center justify-between">
-            <span className="font-bold text-xs text-ink group-hover:text-amber-300 flex items-center gap-1.5">
-              <Key className="w-3.5 h-3.5 text-indigo-400" />
+            <span className="font-bold text-xs text-ink group-hover:text-warning flex items-center gap-1.5">
+              <Key className="w-3.5 h-3.5 text-info" />
               Restore Fn Key
             </span>
             <span className="text-[10px] font-mono text-ink-mute">Matrix #53</span>
@@ -105,11 +105,11 @@ export const FnWinRepairWidget: React.FC<FnWinRepairWidgetProps> = ({ onRefresh 
         {/* Fix 3: Reset Win/Alt Swaps */}
         <button
           onClick={handleResetWinAlt}
-          className="p-4 rounded-xl bg-raised hover:bg-raised border border-line-strong hover:border-amber-500/40 text-left transition-all space-y-2 group"
+          className="p-4 rounded-xl bg-raised hover:bg-raised border border-line-strong hover:border-warning/40 text-left transition-all space-y-2 group"
         >
           <div className="flex items-center justify-between">
-            <span className="font-bold text-xs text-ink group-hover:text-amber-300 flex items-center gap-1.5">
-              <RefreshCw className="w-3.5 h-3.5 text-cyan-400" />
+            <span className="font-bold text-xs text-ink group-hover:text-warning flex items-center gap-1.5">
+              <RefreshCw className="w-3.5 h-3.5 text-accent" />
               Reset Win & Alt Defaults
             </span>
             <span className="text-[10px] font-mono text-ink-mute">#11 & #17</span>
@@ -123,19 +123,19 @@ export const FnWinRepairWidget: React.FC<FnWinRepairWidgetProps> = ({ onRefresh 
       {/* Hardware Shortcut Tips */}
       <div className="bg-panel-2 border border-line-soft rounded-xl p-3.5 flex items-center justify-between text-[11px] text-ink-soft">
         <div className="flex items-center gap-2">
-          <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0" />
+          <AlertTriangle className="w-4 h-4 text-warning shrink-0" />
           <span>
             <strong className="text-ink">Hardware Shortcut Guides:</strong>
             <br />
-            &bull; <span className="font-mono text-amber-300">Fn + Win</span> = Toggle Windows Key Lock ON/OFF.
+            &bull; <span className="font-mono text-warning">Fn + Win</span> = Toggle Windows Key Lock ON/OFF.
             <br />
-            &bull; <span className="font-mono text-cyan-300">Fn + W</span> = Switch between Windows Mode and Mac Mode.
+            &bull; <span className="font-mono text-accent">Fn + W</span> = Switch between Windows Mode and Mac Mode.
           </span>
         </div>
       </div>
 
       {statusMsg && (
-        <div className="p-3 rounded-lg bg-raised border border-line text-xs font-mono text-emerald-400">
+        <div className="p-3 rounded-lg bg-raised border border-line text-xs font-mono text-success">
           {statusMsg}
         </div>
       )}
