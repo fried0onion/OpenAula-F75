@@ -18,6 +18,10 @@ import { webhid, PRISTINE_STAGE5_MATRIX, type WebHIDState } from './services/web
 import { encodeKeyRecordBytes, parseKeyRecordUsage, type KeyRecord } from './types/hid';
 import { inputManager } from './services/inputManager';
 import { rgbService } from './services/rgbService';
+import {
+  bluetoothBattery,
+  type BluetoothBatteryState,
+} from './services/bluetoothBattery';
 import { DebugCapturePanel } from './debug/DebugCapturePanel';
 import { stopDebugRecording, subscribeDebugRecording } from './debug/debugLog';
 
@@ -65,8 +69,12 @@ export function App() {
   });
 
   const [diagnosticsRecording, setDiagnosticsRecording] = useState(false);
+  const [bluetoothState, setBluetoothState] = useState<BluetoothBatteryState>(() =>
+    bluetoothBattery.getState(),
+  );
 
   useEffect(() => subscribeDebugRecording(setDiagnosticsRecording), []);
+  useEffect(() => bluetoothBattery.subscribe(setBluetoothState), []);
 
   const selectTab = (tab: TabId) => {
     setActiveTab(tab);
@@ -164,6 +172,14 @@ export function App() {
   const handleDisconnect = async () => {
     await webhid.disconnect();
     inputManager.detachWebHIDDevice();
+  };
+
+  const handleConnectBluetooth = () => {
+    void bluetoothBattery.connect();
+  };
+
+  const handleDisconnectBluetooth = async () => {
+    await bluetoothBattery.disconnect();
   };
 
   const handleConnect = async () => {
@@ -304,7 +320,29 @@ export function App() {
             diagnosticsRecording={diagnosticsRecording}
             onConnect={handleConnect}
             onDisconnect={handleDisconnect}
+            bluetooth={bluetoothState}
+            onConnectBluetooth={handleConnectBluetooth}
+            onDisconnectBluetooth={handleDisconnectBluetooth}
           />
+
+          {bluetoothState.error && (
+            <div
+              className="welcome"
+              style={{ marginBottom: '1rem', borderLeftColor: 'var(--color-danger)' }}
+            >
+              <div>
+                <h2>Bluetooth battery</h2>
+                <p>{bluetoothState.error}</p>
+              </div>
+              <button
+                type="button"
+                className="btn sm"
+                onClick={() => bluetoothBattery.clearError()}
+              >
+                Dismiss
+              </button>
+            </div>
+          )}
 
           {!webHidSupported && (
             <div
@@ -336,6 +374,8 @@ export function App() {
               records={recordsForLayer}
               onSelectKey={setSelectedMatrixIdx}
               onConnect={handleConnect}
+              bluetoothState={bluetoothState}
+              onConnectBluetooth={handleConnectBluetooth}
             />
           )}
 
