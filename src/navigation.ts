@@ -50,7 +50,7 @@ export const NAV_ITEMS: NavItem[] = [
   {
     id: 'perKey',
     label: 'Per-Key',
-    title: 'Per-key RGB',
+    title: 'Per-Key RGB',
     subtitle: 'Paint keys and send a static colour map to the keyboard.',
     icon: Palette,
   },
@@ -85,7 +85,7 @@ export const NAV_ITEMS: NavItem[] = [
   {
     id: 'backup',
     label: 'Backup & Recovery',
-    title: 'Backup and Recovery',
+    title: 'Backup & Recovery',
     subtitle: 'Capture, restore and compare the key matrix.',
     icon: ArchiveRestore,
   },

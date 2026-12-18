@@ -10,7 +10,7 @@ interface BackupPanelProps {
 
 export const BackupPanel: React.FC<BackupPanelProps> = ({ matrixData, vendorId, productId, onRefresh }) => {
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
-  const [backupStatus, setBackupStatus] = useState<string>('');
+  const [backupStatus, setBackupStatus] = useState<{ text: string; tone: 'success' | 'error' | 'info' } | null>(null);
   
   // OS Mode Diff Inspector states
   const [captureA, setCaptureA] = useState<{ name: string; data: Uint8Array; bytes: number } | null>(null);
@@ -62,9 +62,10 @@ export const BackupPanel: React.FC<BackupPanelProps> = ({ matrixData, vendorId, 
     a.download = `KNOWN_GOOD_FACTORY_WINDOWS-${Date.now()}.json`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
-    setBackupStatus(
-      `Saved KNOWN_GOOD_FACTORY_WINDOWS baseline (${matrixBytes} bytes, Checksum: ${checksum})`,
-    );
+    setBackupStatus({
+      text: `Saved KNOWN_GOOD_FACTORY_WINDOWS baseline (${matrixBytes} bytes, Checksum: ${checksum})`,
+      tone: 'success',
+    });
   };
 
   // 2. Surgical Fn Recovery (Modifies ONLY Fn record 53 = [13, 0, 0, 0])
@@ -72,7 +73,10 @@ export const BackupPanel: React.FC<BackupPanelProps> = ({ matrixData, vendorId, 
     if (confirm('Surgically restore ONLY Fn record (matrix 53 = 13 00 00 00)? This preserves current OS mode and configuration untouched.')) {
       const success = await webhid.surgicalFnRecovery();
       if (success) {
-        setBackupStatus('SURGICAL FN RECOVERY COMPLETE: Fn key restored while keeping OS mode untouched.');
+        setBackupStatus({
+          text: 'Surgical Fn recovery complete: Fn key restored while keeping OS mode untouched.',
+          tone: 'success',
+        });
         onRefresh();
       }
     }
@@ -115,21 +119,29 @@ export const BackupPanel: React.FC<BackupPanelProps> = ({ matrixData, vendorId, 
         if (!proceed) return;
       }
 
-      setBackupStatus(`Restoring raw 1024-byte dump from ${selectedFile.name}...`);
+      setBackupStatus({
+        text: `Restoring raw 1024-byte dump from ${selectedFile.name}...`,
+        tone: 'info',
+      });
       webhid.log(`Restoring full raw configuration: ${selectedFile.name}`);
       const restored = await webhid.writeMatrixData(matrix);
       if (!restored) {
-        setBackupStatus('Restore failed. Check the Diagnostics log for details.');
+        setBackupStatus({
+          text: 'Restore failed. Check the Diagnostics log for details.',
+          tone: 'error',
+        });
         return;
       }
 
-      setBackupStatus(
-        webhid.linkKind === 'wired'
-          ? `Table 0 restored from ${selectedFile.name}. Table 1 is not writable over USB.`
-          : `Full 1024-byte dump restored from ${selectedFile.name}.`,
-      );
+      setBackupStatus({
+        text:
+          webhid.linkKind === 'wired'
+            ? `Table 0 restored from ${selectedFile.name}. Table 1 is not writable over USB.`
+            : `Full 1024-byte dump restored from ${selectedFile.name}.`,
+        tone: 'success',
+      });
     } catch (err: any) {
-      setBackupStatus(`Restore Error: ${err.message}`);
+      setBackupStatus({ text: `Restore error: ${err.message}`, tone: 'error' });
     }
   };
 
@@ -148,7 +160,7 @@ export const BackupPanel: React.FC<BackupPanelProps> = ({ matrixData, vendorId, 
       data: new Uint8Array(currentData),
       bytes: webhid.hasTable1 ? 1024 : 512,
     });
-    setBackupStatus('Captured State A (Windows Baseline)');
+    setBackupStatus({ text: 'Captured State A (Windows baseline)', tone: 'success' });
   };
 
   const handleSetCaptureB = async () => {
@@ -165,7 +177,7 @@ export const BackupPanel: React.FC<BackupPanelProps> = ({ matrixData, vendorId, 
       data: new Uint8Array(currentData),
       bytes: webhid.hasTable1 ? 1024 : 512,
     });
-    setBackupStatus('Captured State B (Mac Mode)');
+    setBackupStatus({ text: 'Captured State B (Mac Mode)', tone: 'success' });
   };
 
   const handleUploadCaptureA = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -180,7 +192,7 @@ export const BackupPanel: React.FC<BackupPanelProps> = ({ matrixData, vendorId, 
             data: new Uint8Array(obj.matrix1024),
             bytes: inferCaptureBytes(obj),
           });
-          setBackupStatus(`Loaded State A from ${file.name}`);
+          setBackupStatus({ text: `Loaded State A from ${file.name}`, tone: 'success' });
         } else {
           alert('Invalid 1024-byte JSON dump');
         }
@@ -202,7 +214,7 @@ export const BackupPanel: React.FC<BackupPanelProps> = ({ matrixData, vendorId, 
             data: new Uint8Array(obj.matrix1024),
             bytes: inferCaptureBytes(obj),
           });
-          setBackupStatus(`Loaded State B from ${file.name}`);
+          setBackupStatus({ text: `Loaded State B from ${file.name}`, tone: 'success' });
         } else {
           alert('Invalid 1024-byte JSON dump');
         }
@@ -234,208 +246,191 @@ export const BackupPanel: React.FC<BackupPanelProps> = ({ matrixData, vendorId, 
   };
 
   return (
-    <div className="space-y-6">
-      {/* Section 1: Factory Windows Baseline Capture */}
-      <div className="bg-panel border border-line rounded-2xl p-6 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="min-w-0">
-            <div className="eyebrow text-success">
-              FACTORY BASELINE
-            </div>
-            <h3 className="card-title mt-1">Factory Windows Baseline Capture</h3>
-            <p className="text-xs text-ink-soft mt-1">
-              Captures current working factory-reset state as <span className="font-mono text-ink">KNOWN_GOOD_FACTORY_WINDOWS.json</span>.
+    <div className="stack">
+      <section className="card">
+        <div className="card-head">
+          <div className="stack tight">
+            <div className="eyebrow text-success">Factory baseline</div>
+            <h3 className="card-title">Factory Windows baseline capture</h3>
+            <p className="muted body-sm">
+              Captures current working factory-reset state as{' '}
+              <span className="mono">KNOWN_GOOD_FACTORY_WINDOWS.json</span>.
             </p>
           </div>
 
-          <button
-            onClick={handleCaptureFactoryWindows}
-            className="px-5 py-2.5 rounded-lg bg-primary hover:bg-primary/90 text-primary-ink font-bold text-xs transition-all shadow-md shrink-0"
-          >
-            Capture Factory Baseline
+          <button type="button" onClick={handleCaptureFactoryWindows} className="btn primary">
+            Capture factory baseline
           </button>
         </div>
-      </div>
+      </section>
 
-      {/* Section 2: Multi-Level Recovery & Restore Options */}
-      <div className="bg-panel border border-line rounded-2xl p-6 space-y-5">
-        <div>
-          <div className="eyebrow">
-            RECOVERY STRATEGY
-          </div>
-          <h3 className="card-title mt-1">Multi-Level Restore & Recovery Options</h3>
-          <p className="text-xs text-ink-soft mt-1">
+      <section className="card">
+        <div className="stack tight">
+          <div className="eyebrow">Recovery strategy</div>
+          <h3 className="card-title">Multi-level restore &amp; recovery</h3>
+          <p className="muted body-sm">
             Choose surgical, safe, or advanced raw recovery strategies.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-          {/* Level 1: Surgical Fn Recovery */}
-          <div className="p-4 rounded-xl bg-raised border border-line-strong space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="font-semibold text-warning flex items-center gap-1.5">
-                Surgical Fn Recovery
-              </span>
-              <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-warning/10 text-warning border border-warning/20">
-                Recommended
-              </span>
+        <div className="grid cols-2">
+          <div className="tile">
+            <div className="row between">
+              <span className="body-sm strong text-warning">Surgical Fn Recovery</span>
+              <span className="badge warning">Recommended</span>
             </div>
-            <p className="text-ink-soft leading-relaxed text-[11px]">
-              Restores <span className="font-mono text-ink">ONLY</span> Fn record (Matrix 53 = 13 00 00 00). Preserves current OS mode and all other bytes untouched.
+            <p className="muted body-xs">
+              Restores <span className="mono">ONLY</span> Fn record (Matrix 53 = 13 00 00 00).
+              Preserves current OS mode and all other bytes untouched.
             </p>
-            <button
-              onClick={handleSurgicalFnRecovery}
-              className="w-full py-2 px-3 rounded-lg bg-warning/10 hover:bg-warning/20 text-warning border border-warning/40 font-bold text-xs transition-all"
-            >
-              Run Surgical Fn Recovery
+            <button type="button" onClick={handleSurgicalFnRecovery} className="btn sm warning block">
+              Run surgical Fn recovery
             </button>
           </div>
 
-          {/* Level 2: Raw Full Dump Restore */}
-          <div className="p-4 rounded-xl bg-raised border border-line-strong space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="font-semibold text-danger flex items-center gap-1.5">
-                Full Raw Configuration
-              </span>
-              <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-danger/10 text-danger border border-danger/20">
-                Advanced / Dangerous
-              </span>
+          <div className="tile">
+            <div className="row between">
+              <span className="body-sm strong text-danger">Full Raw Configuration</span>
+              <span className="badge danger">Advanced / Dangerous</span>
             </div>
-            <p className="text-ink-soft leading-relaxed text-[11px]">
-              Restores a 1024-byte matrix backup after read-back verification. Table 0 is restored on both links; Table 1 is written over 2.4 GHz only.
+            <p className="muted body-xs">
+              Restores a 1024-byte matrix backup after read-back verification. Table 0 is restored on
+              both links; Table 1 is written over 2.4 GHz only.
             </p>
-            <div className="flex items-center gap-2">
+            <div className="row">
               <input
                 type="file"
                 accept=".json"
                 onChange={handleFileChange}
-                className="text-[11px] text-ink-soft file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:text-[11px] file:bg-chip file:text-ink"
+                className="file-input"
               />
               <button
+                type="button"
                 onClick={handleRestoreFullRaw}
                 disabled={!selectedFile}
-                className="py-1.5 px-3 rounded bg-danger hover:bg-danger text-black font-bold text-xs disabled:opacity-30 transition-all shrink-0"
+                className="btn sm danger"
               >
-                Restore Raw
+                Restore raw
               </button>
             </div>
           </div>
         </div>
-      </div>
+      </section>
 
-      {/* Section 3: OS-Mode Diff Tool (A ↔ B Windows / Mac Flag Inspector) */}
-      <div className="bg-panel border border-line rounded-2xl p-6 space-y-5">
-        <div>
-          <div className="eyebrow text-accent">
-            OS MODE EXPERIMENT
-          </div>
-          <h3 className="card-title mt-1">Windows ↔ Mac Mode Diff Inspector</h3>
-          <p className="text-xs text-ink-soft mt-1">
-            Capture keyboard in Windows mode (State A), switch physically (or upload JSON files), and calculate byte-for-byte diff to isolate OS mode bytes.
+      <section className="card">
+        <div className="stack tight">
+          <div className="eyebrow text-accent">OS mode experiment</div>
+          <h3 className="card-title">Windows ↔ Mac mode diff inspector</h3>
+          <p className="muted body-sm">
+            Capture keyboard in Windows mode (State A), switch physically (or upload JSON files), and
+            calculate a byte-for-byte diff to isolate OS mode bytes.
           </p>
         </div>
 
-        {/* Capture Controls */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          {/* Step 1 */}
-          <div className="p-4 rounded-xl bg-raised border border-line-strong space-y-3">
+        <div className="grid cols-3">
+          <div className="tile">
             <div className="eyebrow">Step 1</div>
-            <div className="text-xs font-bold text-ink">State A (Windows Baseline)</div>
-            <p className="text-[11px] text-ink-soft truncate">
-              {captureA ? captureA.name : 'Not captured'}
-            </p>
-            <div className="space-y-1.5">
-              <button
-                onClick={handleSetCaptureA}
-                className="w-full py-1.5 px-3 rounded bg-chip hover:bg-chip text-xs font-semibold text-ink transition-all"
-              >
-                Capture Live Keyboard
+            <div className="body-sm strong">State A (Windows baseline)</div>
+            <p className="muted body-xs">{captureA ? captureA.name : 'Not captured'}</p>
+            <div className="stack tight">
+              <button type="button" onClick={handleSetCaptureA} className="btn sm block">
+                Capture live keyboard
               </button>
-              <label className="block w-full text-center py-1.5 px-3 rounded bg-raised hover:bg-raised text-[11px] font-medium text-ink-soft cursor-pointer border border-line-strong">
+              <label className="btn sm block">
                 Upload JSON A
-                <input type="file" accept=".json" onChange={handleUploadCaptureA} className="hidden" />
+                <input
+                  type="file"
+                  accept=".json"
+                  onChange={handleUploadCaptureA}
+                  className="hidden"
+                />
               </label>
             </div>
           </div>
 
-          {/* Step 2 */}
-          <div className="p-4 rounded-xl bg-raised border border-line-strong space-y-3">
+          <div className="tile">
             <div className="eyebrow">Step 2</div>
-            <div className="text-xs font-bold text-ink">State B (Mac Mode)</div>
-            <p className="text-[11px] text-ink-soft truncate">
-              {captureB ? captureB.name : 'Not captured'}
-            </p>
-            <div className="space-y-1.5">
-              <button
-                onClick={handleSetCaptureB}
-                className="w-full py-1.5 px-3 rounded bg-chip hover:bg-chip text-xs font-semibold text-ink transition-all"
-              >
-                Capture Live Keyboard
+            <div className="body-sm strong">State B (Mac Mode)</div>
+            <p className="muted body-xs">{captureB ? captureB.name : 'Not captured'}</p>
+            <div className="stack tight">
+              <button type="button" onClick={handleSetCaptureB} className="btn sm block">
+                Capture live keyboard
               </button>
-              <label className="block w-full text-center py-1.5 px-3 rounded bg-raised hover:bg-raised text-[11px] font-medium text-ink-soft cursor-pointer border border-line-strong">
+              <label className="btn sm block">
                 Upload JSON B
-                <input type="file" accept=".json" onChange={handleUploadCaptureB} className="hidden" />
+                <input
+                  type="file"
+                  accept=".json"
+                  onChange={handleUploadCaptureB}
+                  className="hidden"
+                />
               </label>
             </div>
           </div>
 
-          {/* Step 3 */}
-          <div className="p-4 rounded-xl bg-raised border border-line-strong flex flex-col justify-between space-y-3">
+          <div className="tile">
             <div>
               <div className="eyebrow">Step 3</div>
-              <div className="text-xs font-bold text-ink">Calculate A ↔ B Diff</div>
-              <p className="text-[11px] text-ink-soft mt-1">
+              <div className="body-sm strong">Calculate A ↔ B diff</div>
+              <p className="muted body-xs">
                 Compares every byte offset across both 1024-byte dumps.
               </p>
             </div>
-
             <button
+              type="button"
               onClick={handleCalculateDiff}
               disabled={!captureA || !captureB}
-              className="w-full py-2.5 px-4 rounded-lg bg-primary hover:bg-primary/90 text-primary-ink font-bold text-xs disabled:opacity-30 transition-all shadow-md"
+              className="btn sm primary block"
             >
-              Calculate A ↔ B Diff
+              Calculate A ↔ B diff
             </button>
           </div>
         </div>
 
-        {/* Diff Results Table */}
         {diffResults && (
-          <div className="space-y-3 pt-3 border-t border-line-soft">
-            <div className="flex items-center justify-between text-xs">
-              <span className="font-bold text-ink">
-                Byte Differences Found: <span className="text-accent font-mono">{diffResults.length}</span>
+          <div className="stack tight divider-top">
+            <div className="row between">
+              <span className="body-sm strong">
+                Byte differences found:{' '}
+                <span className="text-accent mono">{diffResults.length}</span>
               </span>
-              <span className="text-[11px] font-mono text-ink-mute">
+              <span className="micro mono muted">
                 Compared {diffScope} bytes · Candidates for Windows/Mac Mode Flag
               </span>
             </div>
 
             {diffResults.length === 0 ? (
-              <div className="p-4 rounded-lg bg-raised border border-line text-xs text-ink-soft text-center space-y-1">
-                <p className="font-semibold text-ink">No byte differences found between State A and State B.</p>
-                <p className="text-[11px] text-ink-mute">
-                  To find differences: connect the keyboard via WebHID and flip the physical OS switch (or press Fn+W / Fn+A) between capturing State A and State B, or upload two different JSON dump files above (e.g. <span className="font-mono text-ink">KNOWN_GOOD_FACTORY_WINDOWS.json</span> vs a Mac dump).
-                </p>
+              <div className="notice body-xs">
+                <div>
+                  <p className="strong no-margin">
+                    No byte differences found between State A and State B.
+                  </p>
+                  <p className="muted mt-sm">
+                    To find differences: connect the keyboard via WebHID and flip the physical OS
+                    switch (or press Fn+W / Fn+A) between capturing State A and State B, or upload two
+                    different JSON dump files above (e.g.{' '}
+                    <span className="mono">KNOWN_GOOD_FACTORY_WINDOWS.json</span> vs a Mac dump).
+                  </p>
+                </div>
               </div>
             ) : (
-              <div className="bg-panel-2 border border-line-soft rounded-lg overflow-hidden max-h-56 overflow-y-auto">
-                <table className="w-full text-left border-collapse text-xs font-mono">
+              <div className="table-wrap">
+                <table className="data-table">
                   <thead>
-                    <tr className="border-b border-line-soft bg-raised text-ink-soft text-[10px] uppercase">
-                      <th className="p-2.5">Offset</th>
-                      <th className="p-2.5">State A (Windows)</th>
-                      <th className="p-2.5">State B (Mac)</th>
-                      <th className="p-2.5">Target & Notes</th>
+                    <tr>
+                      <th>Offset</th>
+                      <th>State A (Windows)</th>
+                      <th>State B (Mac)</th>
+                      <th>Target &amp; Notes</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#181818] text-ink">
+                  <tbody>
                     {diffResults.map((d, i) => (
-                      <tr key={i} className="hover:bg-raised">
-                        <td className="p-2.5 font-bold text-accent">{d.offsetHex}</td>
-                        <td className="p-2.5 text-success">{d.valA}</td>
-                        <td className="p-2.5 text-warning">{d.valB}</td>
-                        <td className="p-2.5 text-ink-soft text-[11px]">{d.notes}</td>
+                      <tr key={i}>
+                        <td className="strong text-accent">{d.offsetHex}</td>
+                        <td className="text-success">{d.valA}</td>
+                        <td className="text-warning">{d.valB}</td>
+                        <td className="body-xs muted">{d.notes}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -444,11 +439,19 @@ export const BackupPanel: React.FC<BackupPanelProps> = ({ matrixData, vendorId, 
             )}
           </div>
         )}
-      </div>
+      </section>
 
       {backupStatus && (
-        <div className="p-3 rounded-lg bg-raised border border-line text-xs font-mono text-success">
-          {backupStatus}
+        <div
+          className={`notice ${
+            backupStatus.tone === 'success'
+              ? 'success'
+              : backupStatus.tone === 'error'
+                ? 'error'
+                : 'info'
+          }`}
+        >
+          {backupStatus.text}
         </div>
       )}
     </div>

@@ -31,6 +31,9 @@ interface Palette {
   knobTop: string;
   knobBottom: string;
   knobCenter: string;
+  selected: string;
+  modified: string;
+  fnKey: string;
 }
 
 const BLACK_GOLD: Palette = {
@@ -49,6 +52,9 @@ const BLACK_GOLD: Palette = {
   knobTop: '#d9dbe0',
   knobBottom: '#8f939b',
   knobCenter: '#16171b',
+  selected: '#ff5c8a',
+  modified: '#f5b942',
+  fnKey: '#7aa7ff',
 };
 
 const WHITE_BLACK: Palette = {
@@ -67,6 +73,9 @@ const WHITE_BLACK: Palette = {
   knobTop: '#eceef1',
   knobBottom: '#b7bcc5',
   knobCenter: '#1b1c20',
+  selected: '#c2185b',
+  modified: '#b45309',
+  fnKey: '#3949ab',
 };
 
 /** Yellow (black/gold) or black (white/black) accent keycaps. */
@@ -250,17 +259,17 @@ export function drawKeyboard(
 
     // Marks
     if (options.selected === key.matrixIdx) {
-      ctx.strokeStyle = '#ff5c8a';
+      ctx.strokeStyle = palette.selected;
       ctx.lineWidth = Math.max(1.6, s(2.1));
       roundRect(ctx, x - s(0.8), y - s(0.8), w + s(1.6), h + s(1.6), s(6));
       ctx.stroke();
     } else if (modified.has(key.matrixIdx)) {
-      ctx.strokeStyle = '#f5b942';
+      ctx.strokeStyle = palette.modified;
       ctx.lineWidth = Math.max(1.4, s(1.8));
       roundRect(ctx, x + s(0.4), y + s(0.4), w - s(0.8), h - s(0.8), s(5));
       ctx.stroke();
     } else if (options.fnKey === key.matrixIdx) {
-      ctx.strokeStyle = '#7aa7ff';
+      ctx.strokeStyle = palette.fnKey;
       ctx.lineWidth = Math.max(1.2, s(1.5));
       roundRect(ctx, x + s(0.8), y + s(0.8), w - s(1.6), h - s(1.6), s(5));
       ctx.stroke();

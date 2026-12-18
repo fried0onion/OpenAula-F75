@@ -14,7 +14,7 @@ import {
 } from 'lucide-react';
 
 type ModeId = 'windows' | 'macos' | 'android';
-type IconComponent = React.ComponentType<{ className?: string }>;
+type IconComponent = React.ComponentType<{ size?: number; strokeWidth?: number }>;
 
 interface Shortcut {
   keys: string[];
@@ -163,20 +163,18 @@ const KeyCap: React.FC<{ children: React.ReactNode; wide?: boolean }> = ({
 );
 
 const ShortcutRow: React.FC<{ shortcut: Shortcut }> = ({ shortcut }) => (
-  <li className="px-4 sm:px-5 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 hover:bg-raised/60 transition-colors">
-    <div className="flex flex-wrap items-center gap-1">
+  <li className="shortcut-row">
+    <div className="shortcut-keys">
       {shortcut.keys.map((key, index) => (
         <React.Fragment key={`${key}-${index}`}>
-          {index > 0 && <span className="text-[10px] text-ink-mute px-0.5">+</span>}
+          {index > 0 && <span className="shortcut-plus">+</span>}
           <KeyCap wide={key.length > 2}>{key}</KeyCap>
         </React.Fragment>
       ))}
     </div>
-    <div className="sm:text-right pl-0.5">
-      <p className="text-xs font-medium text-ink">{shortcut.action}</p>
-      {shortcut.note && (
-        <p className="text-[10px] text-ink-mute mt-0.5 leading-relaxed">{shortcut.note}</p>
-      )}
+    <div className="shortcut-action">
+      <p className="body-sm strong">{shortcut.action}</p>
+      {shortcut.note && <p className="note">{shortcut.note}</p>}
     </div>
   </li>
 );
@@ -187,24 +185,22 @@ const GroupCard: React.FC<{ group: ShortcutGroup; count: number }> = ({
 }) => {
   const Icon = group.icon;
   return (
-    <section className="bg-panel border border-line rounded-2xl overflow-hidden shadow-sm">
-      <header className="px-5 py-4 border-b border-line-soft flex items-start gap-3">
-        <div className="w-8 h-8 rounded-lg bg-accent-soft border border-accent-line/40 text-accent flex items-center justify-center shrink-0">
-          <Icon className="w-4 h-4" />
-        </div>
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center justify-between gap-2">
-            <h2 className="card-title">{group.title}</h2>
-            <span className="text-[10px] font-mono text-ink-mute bg-raised border border-line-soft rounded-full px-2 py-0.5">
-              {count}
-            </span>
+    <section className="card flush">
+      <header className="card-head">
+        <div className="row full">
+          <span className="shortcut-group-icon">
+            <Icon size={16} strokeWidth={1.8} />
+          </span>
+          <div className="stack tight grow">
+            <div className="row between">
+              <h2 className="card-title">{group.title}</h2>
+              <span className="badge">{count}</span>
+            </div>
+            <p className="muted body-xs">{group.description}</p>
           </div>
-          <p className="text-[11px] text-ink-soft mt-0.5 leading-relaxed">
-            {group.description}
-          </p>
         </div>
       </header>
-      <ul className="divide-y divide-line-soft">
+      <ul className="list-plain">
         {group.items.map((shortcut, index) => (
           <ShortcutRow key={`${group.id}-${index}`} shortcut={shortcut} />
         ))}
@@ -282,107 +278,103 @@ export const ShortcutsPanel: React.FC = () => {
   const totalCount = groups.reduce((sum, group) => sum + group.items.length, 0);
 
   return (
-    <div className="space-y-6">
-      <section className="relative overflow-hidden bg-panel border border-line rounded-2xl p-6 sm:p-7">
-        <div className="shortcuts-hero-glow pointer-events-none absolute inset-0" />
-        <div className="relative flex flex-col lg:flex-row lg:items-center gap-6 lg:justify-between">
-          <div className="flex items-start gap-4 min-w-0">
-            <div className="hidden sm:flex w-14 h-14 rounded-2xl bg-raised border border-line-strong items-center justify-center shrink-0 shadow-sm">
-              <span className="font-mono text-sm font-bold text-ink">Fn</span>
+    <div className="stack">
+      <section className="card shortcuts-hero">
+        <div className="shortcuts-hero-glow" />
+        <div className="shortcuts-hero-content stack">
+          <div className="row between">
+            <div className="row top">
+              <div className="icon-tile lg">
+                <span className="mono body-sm strong">Fn</span>
+              </div>
+              <div className="stack tight grow">
+                <div className="eyebrow">On-keyboard reference</div>
+                <h2 className="section-title">AULA F75 shortcuts</h2>
+                <p className="muted body-sm">
+                  Every firmware shortcut in one place. These work directly on the keyboard — no
+                  OpenAula connection needed. F-row behaviour follows the OS mode selected with Fn
+                  + Q / W / E.
+                </p>
+              </div>
             </div>
-            <div className="min-w-0">
-              <p className="eyebrow">
-                On-keyboard reference
-              </p>
-              <h2 className="section-title mt-1">
-                AULA F75 shortcuts
-              </h2>
-              <p className="text-xs text-ink-soft mt-2 max-w-2xl leading-relaxed">
-                Every firmware shortcut in one place. These work directly on the
-                keyboard — no OpenAula connection needed. F-row behaviour follows
-                the OS mode selected with Fn + Q / W / E.
-              </p>
+
+            <div className="row">
+              <span className="badge">
+                <Keyboard size={12} strokeWidth={1.8} />
+                {normalizedQuery ? `${visibleCount} / ${totalCount}` : totalCount} shortcuts
+              </span>
+              <span className="badge">
+                <Bluetooth size={12} strokeWidth={1.8} />
+                BT · 2.4 GHz · USB
+              </span>
+              <span className="badge">
+                <Volume2 size={12} strokeWidth={1.8} />
+                Knob
+              </span>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
-            <span className="inline-flex items-center gap-1.5 text-[10px] font-mono px-2.5 py-1.5 rounded-full bg-raised border border-line-soft text-ink-soft">
-              <Keyboard className="w-3 h-3" />
-              {normalizedQuery ? `${visibleCount} / ${totalCount}` : totalCount} shortcuts
-            </span>
-            <span className="inline-flex items-center gap-1.5 text-[10px] font-mono px-2.5 py-1.5 rounded-full bg-raised border border-line-soft text-ink-soft">
-              <Bluetooth className="w-3 h-3" />
-              BT · 2.4G · USB
-            </span>
-            <span className="inline-flex items-center gap-1.5 text-[10px] font-mono px-2.5 py-1.5 rounded-full bg-raised border border-line-soft text-ink-soft">
-              <Volume2 className="w-3 h-3" />
-              Knob
-            </span>
-          </div>
-        </div>
+          <div className="row between divider-top">
+            <div className="row">
+              <span className="eyebrow">F-row mode</span>
+              <div className="seg" role="tablist" aria-label="F-row OS mode">
+                {OS_MODES.map((option) => {
+                  const Icon = option.icon;
+                  const active = mode === option.id;
+                  return (
+                    <button
+                      key={option.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      className={active ? 'active' : ''}
+                      onClick={() => setMode(option.id)}
+                    >
+                      <Icon size={14} strokeWidth={1.8} />
+                      {option.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
 
-        <div className="relative mt-6 flex flex-col xl:flex-row xl:items-center gap-3 xl:justify-between">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="eyebrow mr-1">
-              F-row mode
-            </span>
-            {OS_MODES.map((option) => {
-              const Icon = option.icon;
-              const active = mode === option.id;
-              return (
-                <button
-                  key={option.id}
-                  onClick={() => setMode(option.id)}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all ${
-                    active
-                      ? 'bg-primary text-primary-ink border-primary shadow-sm'
-                      : 'bg-raised text-ink-soft border-line-strong hover:text-ink hover:bg-chip'
-                  }`}
-                >
-                  <Icon className="w-3.5 h-3.5" />
-                  {option.label}
-                </button>
-              );
-            })}
+            <label className="search-field field-narrow">
+              <Search size={14} strokeWidth={1.8} />
+              <input
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder="Search shortcuts…"
+                aria-label="Search shortcuts"
+                className="input"
+              />
+            </label>
           </div>
-
-          <label className="relative block w-full xl:w-72">
-            <Search className="w-3.5 h-3.5 text-ink-mute absolute left-3 top-1/2 -translate-y-1/2" />
-            <input
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder="Search shortcuts…"
-              aria-label="Search shortcuts"
-              className="w-full pl-9 pr-3 py-2 rounded-lg bg-input border border-line-strong text-xs text-ink placeholder-ink-mute focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 transition-all"
-            />
-          </label>
         </div>
       </section>
 
       {filteredGroups.length > 0 ? (
-        <div className="grid grid-cols-1 2xl:grid-cols-2 gap-4 items-start">
+        <div className="cards equal">
           {filteredGroups.map((group) => (
             <GroupCard key={group.id} group={group} count={group.items.length} />
           ))}
         </div>
       ) : (
-        <div className="bg-panel border border-line rounded-2xl px-6 py-12 text-center">
-          <Search className="w-6 h-6 text-ink-mute mx-auto" />
-          <p className="text-sm font-semibold text-ink mt-3">No shortcuts found</p>
-          <p className="text-xs text-ink-soft mt-1">
+        <div className="card empty-state">
+          <Search size={24} strokeWidth={1.8} className="muted" />
+          <p className="body-sm strong">No shortcuts found</p>
+          <p className="muted body-xs">
             Nothing matches “{query.trim()}”. Try “volume”, “Bluetooth” or “brightness”.
           </p>
         </div>
       )}
 
-      <div className="flex items-start gap-2.5 rounded-xl border border-line-soft bg-raised/60 px-4 py-3">
-        <Info className="w-4 h-4 text-accent shrink-0 mt-0.5" />
-        <p className="text-[11px] text-ink-soft leading-relaxed">
-          <span className="font-semibold text-ink">Tip:</span> the Fn layer itself
-          is remappable. Open <span className="font-semibold text-ink">Remap</span>{' '}
-          and switch the layer control to <span className="font-semibold text-ink">Fn layer</span>{' '}
-          over the 2.4 GHz receiver. A few shortcuts depend on the keyboard
-          revision; if one does not respond, check the printed legends on your
+      <div className="notice">
+        <Info size={16} strokeWidth={1.8} className="text-accent" />
+        <p className="body-xs no-margin">
+          <span className="strong">Tip:</span> the Fn layer itself is remappable. Open{' '}
+          <span className="strong">Remap</span> and switch the layer control to{' '}
+          <span className="strong">Fn layer</span> over the 2.4 GHz receiver. A few shortcuts depend
+          on the keyboard revision; if one does not respond, check the printed legends on your
           keycaps.
         </p>
       </div>

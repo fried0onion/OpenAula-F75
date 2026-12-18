@@ -10,11 +10,11 @@ interface SidebarProps {
 const BrandMark: React.FC = () => (
   <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true">
     <rect x="1.5" y="1.5" width="29" height="29" rx="8" fill="var(--color-panel-2)" stroke="var(--color-line-strong)" />
-    <rect x="7" y="9" width="5" height="5" rx="1.4" fill="#ff5c8a" />
-    <rect x="14" y="9" width="5" height="5" rx="1.4" fill="#f5b942" />
-    <rect x="21" y="9" width="4" height="5" rx="1.4" fill="#4ade80" />
+    <rect x="7" y="9" width="5" height="5" rx="1.4" fill="var(--color-accent)" />
+    <rect x="14" y="9" width="5" height="5" rx="1.4" fill="var(--color-warning)" />
+    <rect x="21" y="9" width="4" height="5" rx="1.4" fill="var(--color-success)" />
     <rect x="7" y="16" width="11" height="5" rx="1.4" fill="var(--color-ink-soft)" opacity="0.55" />
-    <rect x="20" y="16" width="5" height="5" rx="1.4" fill="#7aa7ff" />
+    <rect x="20" y="16" width="5" height="5" rx="1.4" fill="var(--color-info)" />
   </svg>
 );
 

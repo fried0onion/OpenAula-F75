@@ -1,8 +1,10 @@
 # AULA F75 over Bluetooth
 
-**Status:** investigation only. Bluetooth is **not implemented** in OpenAula.
-This document records what is known, what is only expected, and what would be
-required to add Bluetooth support without guessing at the hardware.
+**Status:** Bluetooth configuration is **not implemented** in OpenAula.
+A read-only Bluetooth **battery** display is implemented via Web Bluetooth using
+the standard Battery Service (`0x180F` / `0x2A19`). This document records what
+is known, what is only expected, and what would be required to add further
+Bluetooth support without guessing at the hardware.
 
 **Scope:** the standard AULA F75 (tri-mode: USB-C, 2.4 GHz receiver, Bluetooth).
 The F75 Max, F75 HE, F75 Ultra and other variants are different products with
@@ -39,7 +41,8 @@ An observation on a 2.4 GHz dongle does not automatically transfer to Bluetooth.
   keyboard first.
 - **Web Bluetooth cannot help with configuration.** It only speaks GATT, and the
   HID-over-GATT service (`0x1812`) is on the Web Bluetooth GATT blocklist. It
-  cannot access the vendor HID reports.
+  cannot access the vendor HID reports. The only implemented Web Bluetooth use
+  is the read-only Battery Service reader (`0x180F` / `0x2A19`).
 - **Reads are plausible; writes are not safe.** Over Bluetooth the keyboard
   drops multi-packet read replies. Upstream projects reassemble replies across
   many repeated requests. At least one upstream project refuses all radio writes
@@ -500,9 +503,10 @@ A Web Bluetooth page that filters on `0x1812` gets a `SecurityError`; the servic
 is stripped from `optionalServices` even if the user wants to grant it. This is
 intentional and not a bug to work around.
 
-The only legitimate Web Bluetooth use would be reading the standard Battery
-Level characteristic (`0x180F`/`0x2A19`), and that is not reliable for an
-already-connected HID keyboard. It also does not give access to the
+The implemented Web Bluetooth use is deliberately limited to reading the
+standard Battery Level characteristic (`0x180F`/`0x2A19`) — read/notify only, no
+writes. That is not reliable for an already-connected HID keyboard, because the
+keyboard may not be advertising, and it does not give access to the
 configuration channel. **Do not build a Web Bluetooth configuration path.**
 
 ### 4.3 Web Serial and other web APIs

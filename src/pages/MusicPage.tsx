@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Flame, Power } from 'lucide-react';
+import { Power } from 'lucide-react';
 import { rgbService } from '../services/rgbService';
 import { KeyboardCanvas } from '../components/KeyboardCanvas';
 import type { RgbConfigState } from '../types/hid';
@@ -45,7 +45,7 @@ export const MusicPage: React.FC<MusicPageProps> = ({ isConnected, linkKind }) =
 
   return (
     <div className="stack">
-      <section className="welcome" style={{ alignItems: 'flex-start' }}>
+      <section className="welcome top">
         <div>
           <h2>Software lighting frames</h2>
           <p>
@@ -81,45 +81,33 @@ export const MusicPage: React.FC<MusicPageProps> = ({ isConnected, linkKind }) =
               Stop stream
             </button>
           ) : (
-            <span className="meta">
-              <Flame size={13} strokeWidth={1.8} style={{ display: 'inline', verticalAlign: '-2px' }} />{' '}
-              wired only
-            </span>
+            <span className="meta">Wired only</span>
           )}
         </div>
 
         {!isConnected && (
-          <p className="muted" style={{ margin: 0, fontSize: '0.8rem' }}>
-            Connect over USB to stream frames.
-          </p>
+          <p className="muted body-sm no-margin">Connect over USB to stream frames.</p>
         )}
         {wiredOnly && (
-          <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--color-warning)' }}>
+          <p className="body-sm text-warning no-margin">
             The 2.4 GHz receiver cannot accept software frames. Hardware effects stay available on
             the Lighting page.
           </p>
         )}
 
-        <div className="cards" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))' }}>
+        <div className="cards auto">
           {ANIMATIONS.map((animation) => {
             const active = rgbState.activeSoftwareAnim === animation.id;
             return (
-              <div key={animation.id} className="card" style={{ background: 'var(--color-well)' }}>
+              <div key={animation.id} className="tile">
                 <div className="row between">
-                  <strong style={{ fontSize: '0.86rem' }}>{animation.title}</strong>
+                  <strong className="body-copy">{animation.title}</strong>
                   <span
-                    style={{
-                      width: 9,
-                      height: 9,
-                      borderRadius: '50%',
-                      background: animation.color,
-                      display: 'inline-block',
-                    }}
+                    className="color-dot"
+                    style={{ background: animation.color }}
                   />
                 </div>
-                <p className="muted" style={{ margin: 0, fontSize: '0.76rem' }}>
-                  {animation.description}
-                </p>
+                <p className="muted body-xs no-margin">{animation.description}</p>
                 <button
                   type="button"
                   className={`btn sm block ${active ? 'danger' : ''}`}

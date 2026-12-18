@@ -327,7 +327,8 @@ aula-f75-web/
 │   │   ├── canvasRenderer.ts     # DPR-aware product/lighting keyboard renderer
 │   │   ├── effects.ts            # Approximate per-key firmware effect frames
 │   │   ├── keyboardGeometry.ts   # Logical F75 key rectangles and positions
-│   │   └── keyboardVariant.ts    # Persisted Black/Gold or White/Black preview
+│   │   ├── keyboardVariant.ts    # Theme-driven Black/Gold or White/Black variant
+│   │   └── theme.ts              # Persisted dark/light theme store
 │   ├── debug/
 │   │   ├── DebugCapturePanel.tsx # Opt-in local diagnostics capture & JSON export
 │   │   └── debugLog.ts           # Bounded client-side diagnostic log
@@ -662,11 +663,11 @@ The **Diagnostics** section includes an opt-in, client-side capture tool for tro
 
 ### 1. Connecting the Device
 1. Connect the keyboard either with its USB Type-C cable or through the 2.4 GHz receiver.
-2. Click **Connect** in the top bar and pick the keyboard or receiver.
+2. Click **Connect** in the top bar and pick the keyboard or receiver. For Bluetooth battery display, click **Bluetooth** instead; this uses Web Bluetooth's standard Battery Service and is read-only.
 3. Select the keyboard (wired `0x258A:0x010C`) or the receiver (wireless `0x3554:0xFA09`) from the browser popup.
 4. On a wireless link, wake the keyboard with a keypress if the app reports that it is asleep.
 
-> **Capabilities by link:** base-layer key remapping, Fn/Win repair, matrix dumps, battery level, hardware lighting effects, color palettes, static per-key colors, Windows key lock, sleep timer and the diff tool work over both links. Fn-layer remapping is 2.4 GHz-only (Table 1). Software streaming animations remain wired-only because the 2.4 GHz RF link is much slower.
+> **Capabilities by link:** base-layer key remapping, Fn/Win repair, matrix dumps, battery level, hardware lighting effects, color palettes, static per-key colors, Windows key lock, sleep timer and the diff tool work over both links. Fn-layer remapping is 2.4 GHz-only (Table 1). Software streaming animations remain wired-only because the 2.4 GHz RF link is much slower. Bluetooth is battery-only: it reads the standard BLE Battery Service via Web Bluetooth and never configures the keyboard or writes RGB.
 
 ### 2. Key Remapping
 1. Click any physical key on the 75% keyboard canvas to select its matrix index.
@@ -682,7 +683,7 @@ The **Diagnostics** section includes an opt-in, client-side capture tool for tro
 - The Overview model card shows the model reported by the keyboard (`0x82` model query on wired; product/receiver name over 2.4 GHz).
 - **Windows key lock**, the **sleep timer** and the **rotary knob mode** live on the **Settings** page. They are written to the keyboard lighting block and survive reconnects.
 - **Fetch current values** reads the lock, sleep timer and knob mode from the lighting block without touching diagnostics capture. Changing a control writes it immediately.
-- **Keyboard colourway** on the Settings page switches the canvas and effect thumbnails between **Black / Gold** and **White / Black**. This is a preview-only preference and is stored in `localStorage`.
+- **Keyboard colourway** automatically follows the app theme across the overview, Per-Key painter and effect thumbnails: **Black / Gold** in dark mode and **White / Black** in light mode. It is preview-only and never changes the keyboard.
 - **Disconnect** is available from the top bar and stops the active transport.
 
 ### 3. Lighting, Per-Key & Music
@@ -707,6 +708,7 @@ If the physical Fn key or Windows key stops working due to corrupted keymaps:
 
 ### 6. Battery, Charging & Rotary Knob
 - The **Overview** battery card and header status pill show the wireless percentage. Wired mode shows **Charging** with no percentage because the wired interface has no battery query; connect over 2.4 GHz to read the level.
+- Bluetooth battery is read through Web Bluetooth's standard Battery Service (`0x180F` / `0x2A19`). Use the **Bluetooth** button in the top bar or Overview; it is read/notify only and never sends configuration or RGB writes.
 - The **Settings** page switches the knob between **Volume** and **Lighting**. This writes byte 26 of the lighting block over either link.
 - The physical knob still works independently: rotate to adjust volume/brightness, click to mute/cycle effects, and long-press ~3 seconds to toggle modes.
 

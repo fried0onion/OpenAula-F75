@@ -3,11 +3,7 @@ import { Cpu, RefreshCw } from 'lucide-react';
 import { SLEEP_TIMER_OPTIONS, sleepUnitsToSeconds } from '../types/hid';
 import { ThemeToggle } from '../components/ThemeToggle';
 import { KeyboardVariantPreview } from '../components/KeyboardVariantPreview';
-import {
-  KEYBOARD_VARIANTS,
-  setKeyboardVariant,
-  useKeyboardVariant,
-} from '../lib/keyboardVariant';
+import { KEYBOARD_VARIANTS, useKeyboardVariant } from '../lib/keyboardVariant';
 import type { LinkKind } from '../services/transport';
 
 interface SettingsPageProps {
@@ -46,7 +42,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
   return (
     <div className="stack">
       <div className="row between">
-        <span className="muted" style={{ fontSize: '0.8rem' }}>
+        <span className="muted body-sm">
           These values are stored on the keyboard. Changing a control applies it immediately.
         </span>
         <button
@@ -67,7 +63,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
             <h3>Sleep after</h3>
             <span className="meta">{sleepSeconds === 0 ? 'Off' : `${sleepSeconds}s`}</span>
           </div>
-          <p className="muted" style={{ margin: 0, fontSize: '0.78rem' }}>
+          <p className="muted body-xs no-margin">
             Turns the keyboard off after inactivity. Stored in 30-second units; 0 disables sleep.
           </p>
           <div className="seg vertical" aria-disabled={!isConnected}>
@@ -95,11 +91,11 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
             <h3>Windows key lock</h3>
             <span className="badge">{winLocked ? 'locked' : 'unlocked'}</span>
           </div>
-          <p className="muted" style={{ margin: 0, fontSize: '0.78rem' }}>
+          <p className="muted body-xs no-margin">
             Same as the physical Fn + Win shortcut. Prevents accidental Start-menu presses.
           </p>
           <div className="row between">
-            <span style={{ fontSize: '0.84rem' }}>Lock the Windows key</span>
+            <span className="body-copy">Lock the Windows key</span>
             <label className="switch">
               <input
                 type="checkbox"
@@ -111,7 +107,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
             </label>
           </div>
 
-          <div className="card-head" style={{ marginTop: '0.4rem', paddingTop: '0.8rem', borderTop: '1px solid var(--color-line-soft)' }}>
+          <div className="card-head subsection">
             <h3>Rotary knob</h3>
             <span className="meta">{knobMode === 0 ? 'Volume' : 'Lighting'}</span>
           </div>
@@ -135,7 +131,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
               </button>
             </div>
           </div>
-          <p className="muted" style={{ margin: 0, fontSize: '0.76rem' }}>
+          <p className="muted body-xs no-margin">
             {knobMode === 0
               ? 'Rotate = volume · click = mute.'
               : 'Rotate = brightness · click = next effect.'}{' '}
@@ -153,19 +149,17 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
           <ul className="rows">
             <li>
               <span className="muted">Model</span>
-              <span className="grow" style={{ textAlign: 'right', fontWeight: 600 }}>
-                {detectedModel}
-              </span>
+              <span className="value strong">{detectedModel}</span>
             </li>
             <li>
               <span className="muted">USB IDs</span>
-              <span className="grow mono" style={{ textAlign: 'right' }}>
+              <span className="value mono">
                 {vendorId} : {productId}
               </span>
             </li>
             <li>
               <span className="muted">Link</span>
-              <span className="grow" style={{ textAlign: 'right' }}>
+              <span className="value">
                 {isConnected
                   ? linkKind === 'wireless'
                     ? '2.4 GHz receiver'
@@ -183,14 +177,14 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
           </div>
           <div className="row between">
             <div>
-              <div style={{ fontSize: '0.84rem', fontWeight: 600 }}>Theme</div>
-              <div className="muted" style={{ fontSize: '0.76rem' }}>
+              <div className="body-copy strong">Theme</div>
+              <div className="muted body-xs">
                 Dark is the default. Light mode keeps the same layout and accents.
               </div>
             </div>
             <ThemeToggle />
           </div>
-          <p className="muted" style={{ margin: 0, fontSize: '0.76rem' }}>
+          <p className="muted body-xs no-margin">
             Fn-lock and OS-mode switching are not exposed in software; use the physical shortcuts
             listed on the Shortcuts page.
           </p>
@@ -200,32 +194,32 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
       <section className="card">
         <div className="card-head">
           <h3>Keyboard colourway</h3>
-          <span className="meta">preview only</span>
+          <span className="meta">follows theme</span>
         </div>
-        <p className="muted" style={{ margin: 0, fontSize: '0.8rem' }}>
-          Selects which retail shell the overview, painter and effect thumbnails render. It never
-          changes the keyboard.
+        <p className="muted body-sm no-margin">
+          The overview, Per-Key painter and effect thumbnails automatically match the app theme: Black /
+          Gold in dark mode and White / Black in light mode. It never changes the keyboard.
         </p>
-        <div className="variant-grid" role="radiogroup" aria-label="Keyboard colourway">
+        <div className="variant-grid" aria-label="Keyboard colourway">
           {KEYBOARD_VARIANTS.map((option) => {
             const active = keyboardVariant === option.id;
             return (
-              <button
+              <div
                 key={option.id}
-                type="button"
-                role="radio"
-                aria-checked={active}
                 className={`variant-card ${active ? 'active' : ''}`}
-                onClick={() => setKeyboardVariant(option.id)}
+                aria-current={active ? 'true' : undefined}
               >
                 <div className="variant-preview">
                   <KeyboardVariantPreview variant={option.id} />
                 </div>
                 <div className="variant-body">
-                  <strong>{option.label}</strong>
+                  <strong>
+                    {option.label}
+                    {active ? ' · Active' : ''}
+                  </strong>
                   <span>{option.description}</span>
                 </div>
-              </button>
+              </div>
             );
           })}
         </div>
