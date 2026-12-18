@@ -1,36 +1,15 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { Moon, Sun } from 'lucide-react';
-
-type Theme = 'dark' | 'light';
-const STORAGE_KEY = 'openaula-theme';
-
-function readTheme(): Theme {
-  try {
-    const stored = localStorage.getItem(STORAGE_KEY);
-    if (stored === 'light' || stored === 'dark') return stored;
-  } catch {
-    /* localStorage can be unavailable */
-  }
-  return document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
-}
+import { toggleTheme, useTheme } from '../lib/theme';
 
 export const ThemeToggle: React.FC = () => {
-  const [theme, setTheme] = useState<Theme>(() => readTheme());
-  const nextTheme: Theme = theme === 'dark' ? 'light' : 'dark';
-
-  useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-    try {
-      localStorage.setItem(STORAGE_KEY, theme);
-    } catch {
-      /* ignore */
-    }
-  }, [theme]);
+  const theme = useTheme();
+  const nextTheme = theme === 'dark' ? 'light' : 'dark';
 
   return (
     <button
       type="button"
-      onClick={() => setTheme(nextTheme)}
+      onClick={toggleTheme}
       title={`Switch to ${nextTheme} theme`}
       aria-label={`Switch to ${nextTheme} theme`}
       className="icon-btn"

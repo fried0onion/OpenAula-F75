@@ -81,19 +81,19 @@ export const Header: React.FC<HeaderProps> = ({
             </span>
           </div>
           {isConnected && linkLabel && (
-            <div className="mono" style={{ fontSize: '0.7rem' }}>
+            <div className="mono micro">
               {linkLabel}
             </div>
           )}
           {bluetooth.isConnected && (
-            <div className="mono" style={{ fontSize: '0.7rem' }} title="Bluetooth (battery only)">
+            <div className="mono micro" title="Bluetooth (battery only)">
               Bluetooth
             </div>
           )}
           {batteryLevel !== null && !batteryCharging && (
             <div title={batteryIsBluetooth ? 'Bluetooth battery (read-only)' : 'Battery level'}>
               {batteryIsBluetooth && (
-                <span className="mono" style={{ fontSize: '0.62rem' }}>
+                <span className="mono micro">
                   BT
                 </span>
               )}
@@ -105,8 +105,8 @@ export const Header: React.FC<HeaderProps> = ({
           )}
           {batteryCharging && (
             <div>
-              <span className="battery-cell">
-                <i style={{ width: '100%' }} />
+              <span className="battery-cell full">
+                <i />
               </span>
               Charging
             </div>

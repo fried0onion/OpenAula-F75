@@ -100,12 +100,10 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
             <Cpu size={16} strokeWidth={1.8} className="muted" />
           </div>
           <div>
-            <div style={{ fontSize: '1.25rem', fontWeight: 700 }}>{detectedModel}</div>
-            <div className="muted" style={{ fontSize: '0.8rem' }}>
-              75% ANSI · 80 keycaps + rotary knob
-            </div>
+            <div className="stat-value">{detectedModel}</div>
+            <div className="muted body-sm">75% ANSI · 80 keycaps + rotary knob</div>
           </div>
-          <div className="mono faint" style={{ fontSize: '0.72rem' }}>
+          <div className="mono faint micro">
             VID {vendorId} · PID {productId}
           </div>
         </div>
@@ -114,28 +112,19 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
           <div className="card-head">
             <h3>Battery</h3>
             {batteryCharging ? (
-              <BatteryCharging size={16} strokeWidth={1.8} style={{ color: 'var(--color-success)' }} />
+              <BatteryCharging size={16} strokeWidth={1.8} className="text-success" />
             ) : (
               <Battery size={16} strokeWidth={1.8} className="muted" />
             )}
           </div>
           <div>
-            <div style={{ fontSize: '1.25rem', fontWeight: 700 }}>
+            <div className="stat-value">
               {batteryCharging ? 'Charging' : batteryLevel !== null ? `${batteryLevel}%` : '—'}
             </div>
             {batteryLevel !== null && !batteryCharging && (
-              <div
-                style={{
-                  height: 6,
-                  borderRadius: 99,
-                  background: 'var(--color-chip)',
-                  overflow: 'hidden',
-                  marginTop: '0.5rem',
-                }}
-              >
-                <div
+              <div className="battery-bar">
+                <span
                   style={{
-                    height: '100%',
                     width: `${batteryLevel}%`,
                     background:
                       batteryLevel > 50
@@ -148,7 +137,7 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
               </div>
             )}
           </div>
-          <div className="muted" style={{ fontSize: '0.76rem' }}>
+          <div className="muted body-xs">
             {batteryCharging
               ? linkKind === 'wired'
                 ? 'USB power. Percentage is not reported in wired mode.'
@@ -177,7 +166,7 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
             )}
           </div>
           <div>
-            <div style={{ fontSize: '1.25rem', fontWeight: 700 }}>
+            <div className="stat-value">
               {isConnected
                 ? linkKind === 'wireless'
                   ? '2.4 GHz receiver'
@@ -186,7 +175,7 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
                   ? 'Bluetooth (battery only)'
                   : 'Disconnected'}
             </div>
-            <div className="muted" style={{ fontSize: '0.8rem' }}>
+            <div className="muted body-sm">
               {isConnected
                 ? 'Hardware effects, remap and backup are available. Streaming stays wired-only.'
                 : bluetoothOnly
@@ -194,7 +183,7 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
                   : 'WebHID is not attached yet.'}
             </div>
           </div>
-          <div className="mono faint" style={{ fontSize: '0.72rem' }}>
+          <div className="mono faint micro">
             {isConnected
               ? `${modifiedCount} remapped this session`
               : bluetoothOnly

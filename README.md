@@ -327,7 +327,8 @@ aula-f75-web/
 │   │   ├── canvasRenderer.ts     # DPR-aware product/lighting keyboard renderer
 │   │   ├── effects.ts            # Approximate per-key firmware effect frames
 │   │   ├── keyboardGeometry.ts   # Logical F75 key rectangles and positions
-│   │   └── keyboardVariant.ts    # Persisted Black/Gold or White/Black preview
+│   │   ├── keyboardVariant.ts    # Theme-driven Black/Gold or White/Black variant
+│   │   └── theme.ts              # Persisted dark/light theme store
 │   ├── debug/
 │   │   ├── DebugCapturePanel.tsx # Opt-in local diagnostics capture & JSON export
 │   │   └── debugLog.ts           # Bounded client-side diagnostic log
@@ -682,7 +683,7 @@ The **Diagnostics** section includes an opt-in, client-side capture tool for tro
 - The Overview model card shows the model reported by the keyboard (`0x82` model query on wired; product/receiver name over 2.4 GHz).
 - **Windows key lock**, the **sleep timer** and the **rotary knob mode** live on the **Settings** page. They are written to the keyboard lighting block and survive reconnects.
 - **Fetch current values** reads the lock, sleep timer and knob mode from the lighting block without touching diagnostics capture. Changing a control writes it immediately.
-- **Keyboard colourway** on the Settings page switches the canvas and effect thumbnails between **Black / Gold** and **White / Black**. This is a preview-only preference and is stored in `localStorage`.
+- **Keyboard colourway** automatically follows the app theme across the overview, Per-Key painter and effect thumbnails: **Black / Gold** in dark mode and **White / Black** in light mode. It is preview-only and never changes the keyboard.
 - **Disconnect** is available from the top bar and stops the active transport.
 
 ### 3. Lighting, Per-Key & Music

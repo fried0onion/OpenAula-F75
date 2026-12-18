@@ -65,65 +65,51 @@ export const LiveInputWidget: React.FC<LiveInputWidgetProps> = ({ records }) => 
   const mappedCombo = getMappedCombination();
 
   return (
-    <div className="space-y-4">
-      {/* Live Input Panel */}
-      <div className="bg-panel border border-line rounded-2xl p-5 space-y-4 shadow-xl">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-accent animate-pulse" />
-            <span className="eyebrow">
-              LIVE INPUT VISUALIZER
-            </span>
+    <div className="stack">
+      <section className="card">
+        <div className="row between">
+          <div className="row tight">
+            <span className="live-dot" aria-hidden="true" />
+            <span className="eyebrow">Live input visualizer</span>
           </div>
 
-          <div className="flex items-center gap-4">
-            {/* Debugger Toggle */}
-            <button
-              onClick={() => setShowDebugger(!showDebugger)}
-              className="px-2.5 py-1 rounded bg-raised border border-line-strong text-[11px] font-mono text-ink-soft hover:text-ink flex items-center gap-1.5 transition-all"
-            >
-              <Terminal className="w-3 h-3 text-accent" />
-              HID Debugger
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={() => setShowDebugger(!showDebugger)}
+            className="btn sm"
+          >
+            <Terminal size={14} strokeWidth={1.8} className="text-accent" />
+            HID debugger
+          </button>
         </div>
 
-        {/* Floating Live Input Display Box */}
-        <div className="bg-app border border-line-soft rounded-xl p-6 text-center space-y-2 relative overflow-hidden min-h-[96px] flex flex-col items-center justify-center">
+        <div className="live-stage">
           {formattedCombo ? (
-            <div className="space-y-1">
-              <div className="text-2xl font-bold text-ink tracking-tight font-mono animate-pulse">
-                {formattedCombo}
-              </div>
+            <div className="stack tight">
+              <div className="live-combo">{formattedCombo}</div>
 
               {mappedCombo && mappedCombo !== formattedCombo && (
-                <div className="text-xs font-mono text-warning flex items-center justify-center gap-1.5">
+                <div className="live-mapped text-warning">
                   <span>Physical {formattedCombo}</span>
-                  <span>&rarr;</span>
-                  <span className="font-bold text-accent">Mapped {mappedCombo}</span>
+                  <span>→</span>
+                  <span className="strong text-accent">Mapped {mappedCombo}</span>
                 </div>
               )}
             </div>
           ) : (
-            <div className="text-xs font-mono text-ink-mute italic">
-              Press any key on physical AULA F75 keyboard...
-            </div>
+            <div className="muted body-xs mono">Press any key on physical AULA F75 keyboard…</div>
           )}
         </div>
 
-        {/* History Row */}
-        <div className="flex items-center justify-between pt-2 border-t border-line-soft">
-          <div className="flex items-center gap-2 overflow-x-auto pr-2">
-            <span className="text-[11px] font-mono text-ink-mute shrink-0">Recent keys:</span>
+        <div className="row between divider-top">
+          <div className="row tight">
+            <span className="micro mono muted">Recent keys:</span>
             {history.length === 0 ? (
-              <span className="text-[11px] text-ink-mute italic">No keypress history yet</span>
+              <span className="muted micro">No keypress history yet</span>
             ) : (
               history.map((item) => (
-                <span
-                  key={item.id}
-                  className="text-xs font-mono px-2.5 py-1 rounded-md bg-raised border border-line-strong text-ink shrink-0 animate-fade-in"
-                >
-                  [ {item.combination} ]
+                <span key={item.id} className="badge">
+                  {item.combination}
                 </span>
               ))
             )}
@@ -131,48 +117,50 @@ export const LiveInputWidget: React.FC<LiveInputWidgetProps> = ({ records }) => 
 
           {history.length > 0 && (
             <button
+              type="button"
               onClick={() => inputManager.clearHistory()}
-              className="text-[11px] font-mono text-ink-mute hover:text-ink flex items-center gap-1 shrink-0 ml-2"
+              className="btn sm"
             >
-              <Trash2 className="w-3 h-3" />
+              <Trash2 size={14} strokeWidth={1.8} />
               Clear
             </button>
           )}
         </div>
-      </div>
+      </section>
 
-      {/* HID Input Debugger Log Stream */}
       {showDebugger && (
-        <div className="bg-app border border-line-soft rounded-2xl p-5 space-y-3 font-mono">
-          <div className="flex items-center justify-between border-b border-line-soft pb-3">
-            <span className="text-xs font-bold text-ink flex items-center gap-2">
-              <Zap className="w-4 h-4 text-accent" />
+        <section className="card">
+          <div className="row between">
+            <span className="row tight body-sm strong">
+              <Zap size={16} strokeWidth={1.8} className="text-accent" />
               HID Input Packet Debugger (DOM / WebHID)
             </span>
-            <span className="text-[10px] text-ink-mute">Read-Only Observer</span>
+            <span className="badge">Read-only observer</span>
           </div>
 
-          <div className="bg-panel-2 border border-line-soft rounded-xl p-3 h-48 overflow-y-auto space-y-1 text-xs">
+          <div className="terminal input-debug-box">
             {debugLogs.length === 0 ? (
-              <div className="text-ink-mute italic">No input packets captured...</div>
+              <div className="muted body-xs">No input packets captured…</div>
             ) : (
               debugLogs.map((log, i) => (
-                <div key={i} className="flex items-center justify-between text-[11px] hover:bg-panel p-1 rounded">
-                  <span className="text-ink-mute">{log.timestamp}</span>
+                <div key={i} className="live-debug-line mono">
+                  <span className="muted">{log.timestamp}</span>
                   <span className={log.source === 'DOM' ? 'text-accent' : 'text-success'}>
                     [{log.source}]
                   </span>
-                  <span className="text-ink font-bold">{log.code}</span>
-                  <span className="text-ink-soft">key: "{log.key}"</span>
+                  <span className="strong">{log.code}</span>
+                  <span className="muted">key: &quot;{log.key}&quot;</span>
                   <span className="text-warning">
-                    {log.matrixIdx !== null && log.matrixIdx !== undefined ? `Matrix #${log.matrixIdx}` : ''}
+                    {log.matrixIdx !== null && log.matrixIdx !== undefined
+                      ? `Matrix #${log.matrixIdx}`
+                      : ''}
                   </span>
-                  {log.rawHex && <span className="text-ink-mute text-[10px]">{log.rawHex}</span>}
+                  {log.rawHex && <span className="muted">{log.rawHex}</span>}
                 </div>
               ))
             )}
           </div>
-        </div>
+        </section>
       )}
     </div>
   );

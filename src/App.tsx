@@ -326,10 +326,7 @@ export function App() {
           />
 
           {bluetoothState.error && (
-            <div
-              className="welcome"
-              style={{ marginBottom: '1rem', borderLeftColor: 'var(--color-danger)' }}
-            >
+            <div className="welcome alert">
               <div>
                 <h2>Bluetooth battery</h2>
                 <p>{bluetoothState.error}</p>
@@ -345,10 +342,7 @@ export function App() {
           )}
 
           {!webHidSupported && (
-            <div
-              className="welcome"
-              style={{ marginBottom: '1rem', borderLeftColor: 'var(--color-danger)' }}
-            >
+            <div className="welcome alert">
               <div>
                 <h2>WebHID is not available in this browser</h2>
                 <p>

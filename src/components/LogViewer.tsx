@@ -25,109 +25,103 @@ export const LogViewer: React.FC<LogViewerProps> = ({ logs, onClear }) => {
   };
 
   return (
-    <div className="bg-panel border border-line rounded-2xl p-6 space-y-5">
-      {/* Header with Eyebrow and Actions */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-1 border-b border-line-soft">
-        <div className="space-y-1">
-          <div className="flex items-center gap-2">
-            <span className="eyebrow text-success">
-              REAL-TIME TELEMETRY
-            </span>
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-mono bg-success/10 text-success border border-success/20">
-              <span className="w-1.5 h-1.5 rounded-full bg-success animate-pulse" />
-              LIVE STREAM
+    <section className="card">
+      <div className="panel-head">
+        <div className="stack tight">
+          <div className="row tight">
+            <span className="eyebrow text-success">Real-time telemetry</span>
+            <span className="badge success">
+              <span className="live-dot" aria-hidden="true" />
+              Live stream
             </span>
           </div>
-          <h3 className="card-title flex items-center gap-2">
-            <Terminal className="w-4 h-4 text-success" />
-            Diagnostics & WebHID Packet Log
+          <h3 className="card-title row tight">
+            <Terminal size={16} strokeWidth={1.8} className="text-success" />
+            Diagnostics &amp; WebHID packet log
           </h3>
-          <p className="text-xs text-ink-soft">
-            Real-time monitoring of raw WebHID packets, key remapping payloads, and matrix state operations.
+          <p className="muted body-sm">
+            Real-time monitoring of raw WebHID packets, key remapping payloads, and matrix state
+            operations.
           </p>
         </div>
 
-        {/* Action Controls */}
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="row">
           <button
+            type="button"
             onClick={handleCopy}
             disabled={logs.length === 0}
-            className="px-3 py-1.5 rounded-lg bg-raised hover:bg-chip border border-line-strong hover:border-line-strong text-xs font-semibold text-ink hover:text-ink disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1.5 transition-all shadow-sm"
+            className="btn sm"
             title="Copy logs to clipboard"
           >
             {copied ? (
               <>
-                <Check className="w-3.5 h-3.5 text-success" />
+                <Check size={14} strokeWidth={1.8} className="text-success" />
                 <span className="text-success">Copied</span>
               </>
             ) : (
               <>
-                <Copy className="w-3.5 h-3.5 text-ink-soft" />
-                Copy Logs
+                <Copy size={14} strokeWidth={1.8} />
+                Copy logs
               </>
             )}
           </button>
 
           <button
+            type="button"
             onClick={onClear}
             disabled={logs.length === 0}
-            className="px-3 py-1.5 rounded-lg bg-raised hover:bg-chip border border-line-strong hover:border-line-strong text-xs font-semibold text-ink hover:text-danger disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1.5 transition-all shadow-sm group"
+            className="btn sm danger"
             title="Clear all recorded logs"
           >
-            <Trash2 className="w-3.5 h-3.5 text-ink-soft group-hover:text-danger transition-colors" />
-            Clear Logs
+            <Trash2 size={14} strokeWidth={1.8} />
+            Clear logs
           </button>
         </div>
       </div>
 
-      {/* Terminal View Container */}
-      <div
-        ref={logContainerRef}
-        className="bg-panel-2 border border-line-soft rounded-xl p-4 h-[380px] overflow-y-auto space-y-1.5 font-mono text-xs text-ink shadow-inner"
-      >
+      <div ref={logContainerRef} className="terminal log-box">
         {logs.length === 0 ? (
-          <div className="h-full flex flex-col items-center justify-center text-center text-ink-mute space-y-2 py-12">
-            <Activity className="w-8 h-8 text-ink-mute stroke-1" />
-            <p className="text-xs font-medium text-ink-mute">No telemetry packets recorded yet</p>
-            <p className="text-[11px] text-ink-mute max-w-xs">
-              Actions taken across the app (remapping, connecting, or reading dumps) will output real-time event packet logs here.
+          <div className="terminal-empty">
+            <Activity size={28} strokeWidth={1.5} />
+            <p className="body-xs strong">No telemetry packets recorded yet</p>
+            <p className="micro">
+              Actions taken across the app (remapping, connecting, or reading dumps) will output
+              real-time event packet logs here.
             </p>
           </div>
         ) : (
           logs.map((log, i) => {
             const isError = log.includes('ERROR') || log.includes('Failed') || log.includes('❌');
-            const isSuccess = log.includes('SUCCESS') || log.includes('VERIFIED') || log.includes('RESTORED') || log.includes('✓');
-            const isTx = log.includes('TX') || log.includes('Writing') || log.includes('Write') || log.includes('Sent');
+            const isSuccess =
+              log.includes('SUCCESS') ||
+              log.includes('VERIFIED') ||
+              log.includes('RESTORED') ||
+              log.includes('✓');
+            const isTx =
+              log.includes('TX') ||
+              log.includes('Writing') ||
+              log.includes('Write') ||
+              log.includes('Sent');
 
             return (
               <div
                 key={i}
-                className={`py-0.5 px-1.5 rounded flex items-start gap-2 leading-relaxed transition-colors ${
-                  isError
-                    ? 'bg-danger/10 text-danger border-l-2 border-danger font-semibold'
-                    : isSuccess
-                    ? 'text-success font-medium'
-                    : isTx
-                    ? 'text-accent font-medium'
-                    : 'text-ink-soft hover:bg-panel'
-                }`}
+                className={`log-line ${isError ? 'error' : isSuccess ? 'success' : isTx ? 'tx' : ''}`}
               >
-                <span className="text-[10px] text-ink-mute shrink-0 select-none pt-0.5">
-                  {(i + 1).toString().padStart(3, '0')}
-                </span>
-                <span className="break-all">{log}</span>
+                <span className="log-index">{(i + 1).toString().padStart(3, '0')}</span>
+                <span className="log-text">{log}</span>
               </div>
             );
           })
         )}
       </div>
 
-      {/* Footer Info Bar */}
-      <div className="flex items-center justify-between text-[11px] font-mono text-ink-mute px-1 pt-1">
-        <span>Total Log Entries: <strong className="text-ink font-normal">{logs.length}</strong></span>
+      <div className="row between mono micro muted">
+        <span>
+          Total log entries: <strong className="strong">{logs.length}</strong>
+        </span>
         <span>AULA F75 WebHID Driver Telemetry v1.0</span>
       </div>
-    </div>
+    </section>
   );
 };
-

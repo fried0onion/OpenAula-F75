@@ -6,139 +6,151 @@ interface FnWinRepairWidgetProps {
   onRefresh?: () => void;
 }
 
+type StatusTone = 'success' | 'error' | 'info';
+
+interface RepairStatus {
+  text: string;
+  tone: StatusTone;
+}
+
 export const FnWinRepairWidget: React.FC<FnWinRepairWidgetProps> = ({ onRefresh }) => {
-  const [statusMsg, setStatusMsg] = useState<string>('');
+  const [status, setStatus] = useState<RepairStatus | null>(null);
 
   // 1. Fix Windows Key (Matrix 11 -> 0xE3 [0, 0x08, 0, 0])
   const handleFixWinKey = async () => {
-    setStatusMsg('Resetting Windows key (Matrix 11) to Left Win (0xE3)...');
+    setStatus({
+      text: 'Resetting Windows key (Matrix 11) to Left Win (0xE3)...',
+      tone: 'info',
+    });
     const success = await webhid.writeKeyRemap(11, 0xE3);
     if (success) {
-      setStatusMsg('✓ Windows key restored (Matrix 11 -> Left Win 0xE3). If still unresponsive, press Fn + Win on physical keyboard to turn off hardware Win Lock!');
+      setStatus({
+        text: '✓ Windows key restored (Matrix 11 -> Left Win 0xE3). If still unresponsive, press Fn + Win on physical keyboard to turn off hardware Win Lock!',
+        tone: 'success',
+      });
       if (onRefresh) onRefresh();
     } else {
-      setStatusMsg('❌ Failed to write Windows key remap.');
+      setStatus({ text: '❌ Failed to write Windows key remap.', tone: 'error' });
     }
   };
 
-  // 2. Restore Fn Key (Matrix 53 -> 0xFF [13, 0, 0, 0])
+  // 2. Restore Fn key (Matrix 53 -> 0xFF [13, 0, 0, 0])
   const handleRestoreFnKey = async () => {
-    setStatusMsg('Surgically restoring Fn key (Matrix 53 -> 13 00 00 00)...');
+    setStatus({
+      text: 'Surgically restoring Fn key (Matrix 53 -> 13 00 00 00)...',
+      tone: 'info',
+    });
     const success = await webhid.surgicalFnRecovery();
     if (success) {
-      setStatusMsg('✓ Fn key surgically restored (Matrix 53 -> [13, 0, 0, 0])!');
+      setStatus({
+        text: '✓ Fn key surgically restored (Matrix 53 -> [13, 0, 0, 0])!',
+        tone: 'success',
+      });
       if (onRefresh) onRefresh();
     } else {
-      setStatusMsg('❌ Failed to restore Fn key.');
+      setStatus({ text: '❌ Failed to restore Fn key.', tone: 'error' });
     }
   };
 
   // 3. Reset Win & Alt Keys (Matrix 11 -> 0xE3, Matrix 17 -> 0xE2)
   const handleResetWinAlt = async () => {
-    setStatusMsg('Resetting Win (Matrix 11) and LAlt (Matrix 17) to factory defaults...');
+    setStatus({
+      text: 'Resetting Win (Matrix 11) and LAlt (Matrix 17) to factory defaults...',
+      tone: 'info',
+    });
     const winOk = await webhid.writeKeyRemap(11, 0xE3);
     const altOk = await webhid.writeKeyRemap(17, 0xE2);
     if (winOk && altOk) {
-      setStatusMsg('✓ Windows (0xE3) & Left Alt (0xE2) reset to factory defaults! If Win/Alt still feel swapped, press Fn + W on your keyboard to switch back to Windows Mode.');
+      setStatus({
+        text: '✓ Windows (0xE3) & Left Alt (0xE2) reset to factory defaults! If Win/Alt still feel swapped, press Fn + W on your keyboard to switch back to Windows Mode.',
+        tone: 'success',
+      });
       if (onRefresh) onRefresh();
+    } else {
+      setStatus({ text: '❌ Failed to reset Windows and Left Alt keys.', tone: 'error' });
     }
   };
 
   return (
-    <div className="bg-panel border border-line rounded-2xl p-6 space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex min-w-0 items-center gap-2.5">
-          <div className="p-2 rounded-lg bg-warning/10 border border-warning/20 text-warning">
-            <Wrench className="w-4 h-4" />
-          </div>
+    <section className="card">
+      <div className="card-head">
+        <div className="row">
+          <span className="icon-tile warning">
+            <Wrench size={16} strokeWidth={1.8} />
+          </span>
           <div>
-            <div className="eyebrow text-warning">
-              HARDWARE REPAIR TOOLKIT
-            </div>
-            <h3 className="card-title mt-0.5">Fn & Windows Key Quick Repair</h3>
+            <div className="eyebrow text-warning">Hardware repair toolkit</div>
+            <h3 className="card-title mt-xs">
+              Fn &amp; Windows key quick repair
+            </h3>
           </div>
         </div>
-        <span className="text-[10px] font-mono whitespace-nowrap px-2.5 py-1 rounded bg-warning/10 text-warning border border-warning/20">
-          Surgical Repair
-        </span>
+        <span className="badge warning">Surgical repair</span>
       </div>
 
-      <p className="text-xs text-ink-soft leading-relaxed">
-        Quick solutions for common AULA F75 Fn/Win issues (accidental Win Lock, corrupted Fn key, or Mac mode swaps).
+      <p className="muted body-sm">
+        Quick solutions for common AULA F75 Fn/Win issues (accidental Win Lock, corrupted Fn key, or
+        Mac mode swaps).
       </p>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-        {/* Fix 1: Unlock Windows Key */}
-        <button
-          onClick={handleFixWinKey}
-          className="p-4 rounded-xl bg-raised hover:bg-raised border border-line-strong hover:border-warning/40 text-left transition-all space-y-2 group"
-        >
-          <div className="flex items-center justify-between">
-            <span className="font-bold text-xs text-ink group-hover:text-warning flex items-center gap-1.5">
-              <Command className="w-3.5 h-3.5 text-warning" />
-              Reset Win Key
+      <div className="grid cols-3">
+        <button type="button" onClick={handleFixWinKey} className="tile selectable">
+          <span className="row between">
+            <span className="row tight body-sm strong">
+              <Command size={14} strokeWidth={1.8} className="text-warning" />
+              Reset Win key
             </span>
-            <span className="text-[10px] font-mono text-ink-mute">Matrix #11</span>
-          </div>
-          <p className="text-[11px] text-ink-soft leading-tight">
-            Resets Windows key mapping to Left Win (<span className="font-mono text-ink">0xE3</span>).
-          </p>
+            <span className="micro mono muted">Matrix #11</span>
+          </span>
+          <span className="muted body-xs">
+            Resets Windows key mapping to Left Win (<span className="mono text-accent">0xE3</span>).
+          </span>
         </button>
 
-        {/* Fix 2: Restore Fn Key */}
-        <button
-          onClick={handleRestoreFnKey}
-          className="p-4 rounded-xl bg-raised hover:bg-raised border border-line-strong hover:border-warning/40 text-left transition-all space-y-2 group"
-        >
-          <div className="flex items-center justify-between">
-            <span className="font-bold text-xs text-ink group-hover:text-warning flex items-center gap-1.5">
-              <Key className="w-3.5 h-3.5 text-info" />
-              Restore Fn Key
+        <button type="button" onClick={handleRestoreFnKey} className="tile selectable">
+          <span className="row between">
+            <span className="row tight body-sm strong">
+              <Key size={14} strokeWidth={1.8} className="text-info" />
+              Restore Fn key
             </span>
-            <span className="text-[10px] font-mono text-ink-mute">Matrix #53</span>
-          </div>
-          <p className="text-[11px] text-ink-soft leading-tight">
-            Surgically restores physical Fn key to <span className="font-mono text-ink">13 00 00 00</span>.
-          </p>
+            <span className="micro mono muted">Matrix #53</span>
+          </span>
+          <span className="muted body-xs">
+            Surgically restores physical Fn key to{' '}
+            <span className="mono text-accent">13 00 00 00</span>.
+          </span>
         </button>
 
-        {/* Fix 3: Reset Win/Alt Swaps */}
-        <button
-          onClick={handleResetWinAlt}
-          className="p-4 rounded-xl bg-raised hover:bg-raised border border-line-strong hover:border-warning/40 text-left transition-all space-y-2 group"
-        >
-          <div className="flex items-center justify-between">
-            <span className="font-bold text-xs text-ink group-hover:text-warning flex items-center gap-1.5">
-              <RefreshCw className="w-3.5 h-3.5 text-accent" />
-              Reset Win & Alt Defaults
+        <button type="button" onClick={handleResetWinAlt} className="tile selectable">
+          <span className="row between">
+            <span className="row tight body-sm strong">
+              <RefreshCw size={14} strokeWidth={1.8} className="text-accent" />
+              Reset Win &amp; Alt defaults
             </span>
-            <span className="text-[10px] font-mono text-ink-mute">#11 & #17</span>
-          </div>
-          <p className="text-[11px] text-ink-soft leading-tight">
+            <span className="micro mono muted">#11 &amp; #17</span>
+          </span>
+          <span className="muted body-xs">
             Resets both Win and Left Alt to standard factory mappings.
-          </p>
+          </span>
         </button>
       </div>
 
-      {/* Hardware Shortcut Tips */}
-      <div className="bg-panel-2 border border-line-soft rounded-xl p-3.5 flex items-center justify-between text-[11px] text-ink-soft">
-        <div className="flex items-center gap-2">
-          <AlertTriangle className="w-4 h-4 text-warning shrink-0" />
-          <span>
-            <strong className="text-ink">Hardware Shortcut Guides:</strong>
-            <br />
-            &bull; <span className="font-mono text-warning">Fn + Win</span> = Toggle Windows Key Lock ON/OFF.
-            <br />
-            &bull; <span className="font-mono text-accent">Fn + W</span> = Switch between Windows Mode and Mac Mode.
-          </span>
+      <div className="notice warning">
+        <AlertTriangle size={16} strokeWidth={1.8} />
+        <div className="body-xs">
+          <strong className="strong">Hardware shortcut guides:</strong>
+          <br />
+          • <span className="mono text-warning">Fn + Win</span> = Toggle Windows Key Lock ON/OFF.
+          <br />• <span className="mono text-accent">Fn + W</span> = Switch between Windows Mode and
+          Mac Mode.
         </div>
       </div>
 
-      {statusMsg && (
-        <div className="p-3 rounded-lg bg-raised border border-line text-xs font-mono text-success">
-          {statusMsg}
+      {status && (
+        <div className={`notice ${status.tone === 'success' ? 'success' : status.tone === 'error' ? 'error' : 'info'}`}>
+          {status.text}
         </div>
       )}
-    </div>
+    </section>
   );
 };

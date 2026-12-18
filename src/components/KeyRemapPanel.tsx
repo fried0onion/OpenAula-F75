@@ -83,20 +83,16 @@ export const KeyRemapPanel: React.FC<KeyRemapPanelProps> = ({
 
   if (selectedMatrixIdx === null) {
     return (
-      <div className="bg-panel border border-line rounded-2xl p-6 flex flex-col items-center justify-center min-h-[220px]">
-        <div className="eyebrow mb-1">
-          KEYMAP &amp; SHORTCUT INSPECTOR
-        </div>
-        <h3 className="card-title mb-1">No Physical Key Selected</h3>
-        <p className="text-xs text-ink-soft max-w-sm text-center">
-          Click any key on the physical keyboard layout above to remap it to a single key or a custom key combination/shortcut.
+      <div className="card empty-state remap-empty">
+        <div className="eyebrow">Keymap &amp; shortcut inspector</div>
+        <h3 className="card-title">No physical key selected</h3>
+        <p className="muted body-xs max-prose">
+          Click any key on the physical keyboard layout above to remap it to a single key or a
+          custom key combination/shortcut.
         </p>
 
-        <div className="mt-4 pt-3 border-t border-line-soft flex items-center gap-3">
-          <button
-            onClick={onSwapWinAlt}
-            className="btn-segment-inactive px-4 py-2 rounded-lg text-xs font-semibold"
-          >
+        <div className="row divider-top">
+          <button type="button" onClick={onSwapWinAlt} className="btn sm">
             Swap Win &amp; Alt
           </button>
         </div>
@@ -117,7 +113,8 @@ export const KeyRemapPanel: React.FC<KeyRemapPanelProps> = ({
 
   const filteredUsages = HID_USAGES.filter((u) => {
     const matchesCategory = activeCategory === 'All' || u.category === activeCategory;
-    const matchesSearch = u.label.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    const matchesSearch =
+      u.label.toLowerCase().includes(searchQuery.toLowerCase()) ||
       `0x${u.usage.toString(16)}`.includes(searchQuery.toLowerCase());
     return matchesCategory && matchesSearch;
   });
@@ -157,32 +154,29 @@ export const KeyRemapPanel: React.FC<KeyRemapPanelProps> = ({
   };
 
   return (
-    <div className="bg-panel border border-line rounded-2xl p-6 space-y-6">
-      {/* Card Header */}
-      <div className="flex items-center justify-between flex-wrap gap-4">
-        <div>
-          <div className="eyebrow">
-            KEYMAP &amp; SHORTCUT INSPECTOR
-          </div>
-          <h2 className="section-title mt-0.5">
-            Physical Key {keyDef ? keyDef.label : `#${selectedMatrixIdx}`}
+    <section className="card">
+      <div className="card-head">
+        <div className="stack tight">
+          <div className="eyebrow">Keymap &amp; shortcut inspector</div>
+          <h2 className="section-title">
+            Physical key {keyDef ? keyDef.label : `#${selectedMatrixIdx}`}
           </h2>
-          <div className="flex flex-wrap items-center gap-2 mt-2">
-            <span className="eyebrow">
-              Layer
-            </span>
-            <div className="flex items-center bg-raised border border-line-strong rounded-lg p-1">
+          <div className="row">
+            <span className="eyebrow">Layer</span>
+            <div className="seg" role="tablist" aria-label="Remap layer">
               <button
+                type="button"
+                role="tab"
+                aria-selected={layer === 0}
                 onClick={() => onSelectLayer(0)}
-                className={`px-3 py-1 rounded-md text-[11px] font-semibold transition-all ${
-                  layer === 0
-                    ? 'bg-primary text-primary-ink'
-                    : 'text-ink-soft hover:text-ink'
-                }`}
+                className={layer === 0 ? 'active' : ''}
               >
                 Base layer
               </button>
               <button
+                type="button"
+                role="tab"
+                aria-selected={layer === 1}
                 onClick={() => onSelectLayer(1)}
                 disabled={!canEditFnLayer}
                 title={
@@ -190,99 +184,79 @@ export const KeyRemapPanel: React.FC<KeyRemapPanelProps> = ({
                     ? 'Edit the Fn layer'
                     : 'Fn-layer editing requires the 2.4 GHz receiver'
                 }
-                className={`px-3 py-1 rounded-md text-[11px] font-semibold transition-all disabled:opacity-30 disabled:cursor-not-allowed ${
-                  layer === 1
-                    ? 'bg-primary text-primary-ink'
-                    : 'text-ink-soft hover:text-ink'
-                }`}
+                className={layer === 1 ? 'active' : ''}
               >
                 Fn layer
               </button>
             </div>
-            {!canEditFnLayer && (
-              <span className="text-[10px] font-mono text-ink-mute">
-                2.4 GHz only
-              </span>
-            )}
-            {layer === 1 && (
-              <span className="text-[10px] font-mono text-info">
-                Fn + key · 2.4 GHz
-              </span>
-            )}
+            {!canEditFnLayer && <span className="badge">2.4 GHz only</span>}
+            {layer === 1 && <span className="badge info">Fn + key · 2.4 GHz</span>}
           </div>
         </div>
 
-        <div className="flex items-center gap-3">
-          <div className="bg-raised border border-line-strong text-ink font-mono text-xs px-3 py-1.5 rounded-lg flex items-center gap-2">
+        <div className="row">
+          <div className="row tight badge mono">
             <span>Matrix #{selectedMatrixIdx}</span>
-            <span className="text-ink-mute">|</span>
-            <span className="text-accent font-bold">{currentLabel}</span>
+            <span className="muted">|</span>
+            <span className="text-accent strong">{currentLabel}</span>
           </div>
           {isModified && (
             <button
+              type="button"
               onClick={() => onResetKey(selectedMatrixIdx)}
-              className="text-xs text-danger hover:text-danger font-mono font-semibold"
+              className="btn sm danger"
             >
-              Reset Key
+              Reset key
             </button>
           )}
           {onResetAll && (
-            <button
-              onClick={onResetAll}
-              className="text-xs text-ink-soft hover:text-ink font-mono font-medium px-2 py-1 rounded bg-raised border border-line-strong hover:border-line-strong transition-all"
-            >
-              Reset All
+            <button type="button" onClick={onResetAll} className="btn sm">
+              Reset all
             </button>
           )}
         </div>
       </div>
 
-      {/* Mode Switcher Tabs */}
-      <div className="flex flex-wrap items-center gap-2 border-b border-line-soft pb-3">
+      <div className="seg" role="tablist" aria-label="Remap mode">
         <button
+          type="button"
+          role="tab"
+          aria-selected={remapMode === 'single'}
           onClick={() => setRemapMode('single')}
-          className={`px-2.5 py-2 rounded-lg text-[11px] font-semibold whitespace-nowrap transition-all ${
-            remapMode === 'single'
-              ? 'bg-primary text-primary-ink shadow-md'
-              : 'bg-raised text-ink-soft hover:text-ink hover:bg-raised'
-          }`}
+          className={remapMode === 'single' ? 'active' : ''}
         >
-          Single Key Remap
+          Single key remap
         </button>
         <button
+          type="button"
+          role="tab"
+          aria-selected={remapMode === 'shortcut'}
           onClick={() => setRemapMode('shortcut')}
-          className={`px-2.5 py-2 rounded-lg text-[11px] font-semibold whitespace-nowrap transition-all ${
-            remapMode === 'shortcut'
-              ? 'bg-primary text-primary-ink shadow-md'
-              : 'bg-raised text-ink-soft hover:text-ink hover:bg-raised'
-          }`}
+          className={remapMode === 'shortcut' ? 'active' : ''}
         >
-          Custom Shortcut / Combo
+          Custom shortcut / combo
         </button>
         <button
+          type="button"
+          role="tab"
+          aria-selected={remapMode === 'presets'}
           onClick={() => setRemapMode('presets')}
-          className={`px-2.5 py-2 rounded-lg text-[11px] font-semibold whitespace-nowrap transition-all ${
-            remapMode === 'presets'
-              ? 'bg-primary text-primary-ink shadow-md'
-              : 'bg-raised text-ink-soft hover:text-ink hover:bg-raised'
-          }`}
+          className={remapMode === 'presets' ? 'active' : ''}
         >
-          Preset Shortcuts
+          Preset shortcuts
         </button>
       </div>
 
-      {/* MODE 1: Single Key Remap */}
       {remapMode === 'single' && (
-        <div className="space-y-4">
-          <div className="flex items-center justify-between gap-3 flex-wrap">
-            <div className="flex flex-wrap items-center gap-2">
+        <div className="stack">
+          <div className="row between">
+            <div className="seg">
               {categories.map((cat) => (
                 <button
                   key={cat}
+                  type="button"
+                  className={activeCategory === cat ? 'active' : ''}
                   onClick={() => setActiveCategory(cat)}
-                  className={`px-4 py-2 rounded-lg text-xs whitespace-nowrap transition-all ${
-                    activeCategory === cat ? 'btn-segment-active' : 'btn-segment-inactive font-medium'
-                  }`}
                 >
                   {cat}
                 </button>
@@ -291,30 +265,27 @@ export const KeyRemapPanel: React.FC<KeyRemapPanelProps> = ({
 
             <input
               type="text"
-              placeholder="Search usage..."
+              placeholder="Search usage…"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="input"
-              style={{ width: '11rem' }}
+              className="input field-narrow"
             />
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-2.5 max-h-52 overflow-y-auto pr-1">
+          <div className="grid cols-6 usage-grid">
             {filteredUsages.map((item: HIDUsageItem) => {
               const isSelected =
-                selectedUsage === item.usage || (selectedUsage === null && currentUsage === item.usage);
+                selectedUsage === item.usage ||
+                (selectedUsage === null && currentUsage === item.usage);
               return (
                 <button
                   key={item.usage + item.label}
+                  type="button"
                   onClick={() => setSelectedUsage(item.usage)}
-                  className={`p-3 rounded-lg border text-left transition-all flex flex-col justify-between h-14 ${
-                    isSelected
-                      ? 'bg-raised border-ink text-ink shadow-md'
-                      : 'bg-raised border-line-strong text-ink hover:border-ink-mute hover:bg-raised'
-                  }`}
+                  className={`tile selectable usage-tile ${isSelected ? 'active' : ''}`}
                 >
-                  <span className="text-xs font-bold truncate">{item.label}</span>
-                  <span className="text-[10px] font-mono text-ink-mute">
+                  <span className="label">{item.label}</span>
+                  <span className="code">
                     0x{item.usage.toString(16).toUpperCase().padStart(2, '0')}
                   </span>
                 </button>
@@ -322,84 +293,75 @@ export const KeyRemapPanel: React.FC<KeyRemapPanelProps> = ({
             })}
           </div>
 
-          <div className="flex items-center justify-between pt-4 border-t border-line-soft">
-            <div className="text-xs font-mono text-ink-mute">
-              Target: Key {keyDef?.label} &rarr; New Usage:{' '}
-              <span className="text-ink font-bold">{getUsageLabel(selectedUsage ?? currentUsage)}</span>
+          <div className="toolbar-footer">
+            <div className="micro mono muted">
+              Target: Key {keyDef?.label} → New Usage:{' '}
+              <span className="body-xs mono strong text-ink">
+                {getUsageLabel(selectedUsage ?? currentUsage)}
+              </span>
             </div>
 
             <button
+              type="button"
               onClick={handleApplySingle}
               disabled={selectedUsage === null || selectedUsage === currentUsage}
-              className="bg-primary hover:bg-primary/90 text-primary-ink font-bold px-6 py-2.5 rounded-lg text-xs disabled:opacity-30 disabled:cursor-not-allowed transition-all shadow-md"
+              className="btn primary"
             >
-              Apply Key Remap
+              Apply key remap
             </button>
           </div>
         </div>
       )}
 
-      {/* MODE 2: Custom Shortcut Builder */}
       {remapMode === 'shortcut' && (
-        <div className="space-y-6">
-          <div className="bg-raised border border-line-strong rounded-xl p-4 space-y-4">
-            <div className="eyebrow">
-              1. Select Modifiers (Hold Together)
-            </div>
+        <div className="stack">
+          <div className="tile">
+            <div className="eyebrow">1. Select modifiers (hold together)</div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              <label className="flex items-center gap-2.5 bg-raised p-3 rounded-lg border border-line-strong cursor-pointer hover:border-accent/50 transition-all">
+            <div className="grid cols-4">
+              <label className="check-tile">
                 <input
                   type="checkbox"
                   checked={modLCtrl}
                   onChange={(e) => setModLCtrl(e.target.checked)}
-                  className="w-4 h-4 rounded accent-[var(--color-accent)]"
                 />
-                <span className="text-xs font-mono font-bold text-ink">Left Ctrl</span>
+                <span>Left Ctrl</span>
               </label>
-
-              <label className="flex items-center gap-2.5 bg-raised p-3 rounded-lg border border-line-strong cursor-pointer hover:border-accent/50 transition-all">
+              <label className="check-tile">
                 <input
                   type="checkbox"
                   checked={modLShift}
                   onChange={(e) => setModLShift(e.target.checked)}
-                  className="w-4 h-4 rounded accent-[var(--color-accent)]"
                 />
-                <span className="text-xs font-mono font-bold text-ink">Left Shift</span>
+                <span>Left Shift</span>
               </label>
-
-              <label className="flex items-center gap-2.5 bg-raised p-3 rounded-lg border border-line-strong cursor-pointer hover:border-accent/50 transition-all">
+              <label className="check-tile">
                 <input
                   type="checkbox"
                   checked={modLAlt}
                   onChange={(e) => setModLAlt(e.target.checked)}
-                  className="w-4 h-4 rounded accent-[var(--color-accent)]"
                 />
-                <span className="text-xs font-mono font-bold text-ink">Left Alt</span>
+                <span>Left Alt</span>
               </label>
-
-              <label className="flex items-center gap-2.5 bg-raised p-3 rounded-lg border border-line-strong cursor-pointer hover:border-accent/50 transition-all">
+              <label className="check-tile">
                 <input
                   type="checkbox"
                   checked={modLWin}
                   onChange={(e) => setModLWin(e.target.checked)}
-                  className="w-4 h-4 rounded accent-[var(--color-accent)]"
                 />
-                <span className="text-xs font-mono font-bold text-ink">Win / Cmd</span>
+                <span>Win / Cmd</span>
               </label>
             </div>
           </div>
 
-          <div className="bg-raised border border-line-strong rounded-xl p-4 space-y-3">
-            <div className="eyebrow">
-              2. Select Trigger Key
-            </div>
+          <div className="tile">
+            <div className="eyebrow">2. Select trigger key</div>
 
-            <div className="flex items-center gap-3">
+            <div className="row">
               <select
                 value={shortcutKeyUsage}
                 onChange={(e) => setShortcutKeyUsage(Number(e.target.value))}
-                className="bg-raised border border-line-strong rounded-lg px-4 py-2 text-sm text-ink font-mono focus:outline-none focus:border-accent flex-1"
+                className="input mono"
               >
                 {HID_USAGES.filter((u) => u.usage !== 0x00 && u.category !== 'Modifiers').map((u) => (
                   <option key={u.usage + u.label} value={u.usage}>
@@ -410,53 +372,46 @@ export const KeyRemapPanel: React.FC<KeyRemapPanelProps> = ({
             </div>
           </div>
 
-          {/* Live Shortcut Preview */}
-          <div className="bg-accent/10 border border-accent/30 rounded-xl p-4 flex items-center justify-between">
+          <div className="preview-box">
             <div>
-              <div className="eyebrow text-accent">
-                Shortcut Preview
-              </div>
-              <div className="text-lg font-bold font-mono text-ink mt-1">
+              <div className="eyebrow text-accent">Shortcut preview</div>
+              <div className="stat-xl mono mt-xs">
                 {formatComboLabel(encodeComboBytes(getModBitmask(), shortcutKeyUsage))}
               </div>
             </div>
 
-            <button
-              onClick={handleApplyShortcut}
-              className="bg-accent hover:bg-accent text-black font-bold px-6 py-2.5 rounded-lg text-xs transition-all shadow-lg shadow-none"
-            >
-              Apply Combo Shortcut
+            <button type="button" onClick={handleApplyShortcut} className="btn primary">
+              Apply combo shortcut
             </button>
           </div>
         </div>
       )}
 
-      {/* MODE 3: Preset Shortcuts */}
       {remapMode === 'presets' && (
-        <div className="space-y-4">
-          <p className="text-xs text-ink-soft">
+        <div className="stack">
+          <p className="muted body-xs no-margin">
             Click any common productivity shortcut to map it directly to key{' '}
-            <span className="text-ink font-bold">{keyDef?.label}</span>:
+            <span className="strong text-ink">
+              {keyDef?.label}
+            </span>
+            :
           </p>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 max-h-60 overflow-y-auto pr-1">
+          <div className="grid cols-4 preset-grid">
             {SHORTCUT_PRESETS.map((preset) => (
               <button
                 key={preset.label}
+                type="button"
                 onClick={() => handleApplyPreset(preset.modifiers, preset.key)}
-                className="p-3 bg-raised border border-line-strong hover:border-accent/60 hover:bg-raised rounded-xl text-left transition-all flex flex-col justify-between group"
+                className="tile selectable"
               >
-                <div className="text-xs font-bold text-ink group-hover:text-accent transition-colors">
-                  {preset.label}
-                </div>
-                <div className="text-[11px] font-mono text-ink-soft mt-1 font-semibold">
-                  {preset.desc}
-                </div>
+                <span className="body-xs strong">{preset.label}</span>
+                <span className="micro mono muted strong">{preset.desc}</span>
               </button>
             ))}
           </div>
         </div>
       )}
-    </div>
+    </section>
   );
 };

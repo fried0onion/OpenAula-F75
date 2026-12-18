@@ -12,7 +12,7 @@ interface PerKeyPageProps {
 export const PerKeyPage: React.FC<PerKeyPageProps> = ({ linkKind }) => {
   const [rgbState, setRgbState] = useState<RgbConfigState>(rgbService.getState());
   const [brushColor, setBrushColor] = useState('#00e5ff');
-  const [saveStatus, setSaveStatus] = useState<string | null>(null);
+  const [saveStatus, setSaveStatus] = useState<{ text: string; tone: 'info' | 'success' | 'error' } | null>(null);
 
   useEffect(() => rgbService.subscribe(setRgbState), []);
 
@@ -68,9 +68,12 @@ export const PerKeyPage: React.FC<PerKeyPageProps> = ({ linkKind }) => {
   };
 
   const save = async () => {
-    setSaveStatus('Saving…');
+    setSaveStatus({ text: 'Saving…', tone: 'info' });
     const ok = await rgbService.applyPerKeyPlanar(rgbService.getState().perKeyColors);
-    setSaveStatus(ok ? 'Saved to keyboard memory' : 'Save failed');
+    setSaveStatus({
+      text: ok ? 'Saved to keyboard memory' : 'Save failed',
+      tone: ok ? 'success' : 'error',
+    });
     window.setTimeout(() => setSaveStatus(null), 2500);
   };
 
@@ -79,24 +82,22 @@ export const PerKeyPage: React.FC<PerKeyPageProps> = ({ linkKind }) => {
       <div className="card">
         <div className="row between">
           <div className="row">
-            <span className="field-label" style={{ margin: 0 }}>
-              Brush
-            </span>
+            <span className="field-label no-margin">Brush</span>
             <input
               type="color"
               aria-label="Brush colour"
               value={brushColor}
               onChange={(event) => setBrushColor(event.target.value)}
-              style={{ width: 34, height: 34, borderRadius: 9, border: 0, background: 'transparent' }}
+              className="color-input"
             />
             <span className="mono badge">{brushColor.toUpperCase()}</span>
-            <div className="row" style={{ gap: '0.35rem', paddingLeft: '0.5rem', borderLeft: '1px solid var(--color-line)' }}>
+            <div className="row tight divider-left">
               {COLOR_PRESETS.slice(0, 6).map((preset) => (
                 <button
                   key={preset.hex}
                   type="button"
                   className={`swatch ${brushColor.toLowerCase() === preset.hex.toLowerCase() ? 'active' : ''}`}
-                  style={{ backgroundColor: preset.hex, width: 24, height: 24 }}
+                  style={{ backgroundColor: preset.hex }}
                   title={preset.label}
                   onClick={() => setBrushColor(preset.hex)}
                 />
@@ -125,7 +126,19 @@ export const PerKeyPage: React.FC<PerKeyPageProps> = ({ linkKind }) => {
             </button>
           </div>
         </div>
-        {saveStatus && <span className="badge accent">{saveStatus}</span>}
+        {saveStatus && (
+          <span
+            className={`badge ${
+              saveStatus.tone === 'success'
+                ? 'success'
+                : saveStatus.tone === 'error'
+                  ? 'danger'
+                  : 'accent'
+            }`}
+          >
+            {saveStatus.text}
+          </span>
+        )}
       </div>
 
       <section className="stage interactive">
@@ -134,7 +147,7 @@ export const PerKeyPage: React.FC<PerKeyPageProps> = ({ linkKind }) => {
           Click any key to paint it with the active brush colour. Changes are written immediately.
         </div>
         {linkKind === 'wireless' && (
-          <div className="hint" style={{ color: 'var(--color-warning)' }}>
+          <div className="hint text-warning">
             2.4 GHz per-key writes settle in about a second per update.
           </div>
         )}
@@ -148,7 +161,7 @@ export const PerKeyPage: React.FC<PerKeyPageProps> = ({ linkKind }) => {
             lit keys
           </span>
         </div>
-        <p className="muted" style={{ fontSize: '0.8rem', margin: 0 }}>
+        <p className="muted body-sm no-margin">
           The keyboard cannot report its stored per-key colours back, so this map reflects what this
           session has applied. Saving rewrites the same map to keyboard memory.
         </p>

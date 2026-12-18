@@ -111,7 +111,7 @@ export const LightingPage: React.FC<LightingPageProps> = ({ isConnected, linkKin
   return (
     <div className="stack">
       <div className="card">
-        <div className="row between" style={{ flexWrap: 'wrap' }}>
+        <div className="row between">
           <div className="row">
             <div className="seg" role="tablist" aria-label="Lighting mode">
               <button
@@ -155,7 +155,7 @@ export const LightingPage: React.FC<LightingPageProps> = ({ isConnected, linkKin
         </div>
 
         {linkKind === 'wireless' && (
-          <p className="muted" style={{ fontSize: '0.78rem', margin: 0 }}>
+          <p className="muted body-xs no-margin">
             Running over 2.4 GHz. Hardware effects, colour palettes and static per-key colours are
             available. Software streaming lives on the Music page and requires the USB cable.
           </p>
@@ -169,36 +169,21 @@ export const LightingPage: React.FC<LightingPageProps> = ({ isConnected, linkKin
               <h3>Cycle built-in effects</h3>
               <span className="meta">{simpleEffects.length} effects</span>
             </div>
-            <div
-              style={{
-                textAlign: 'center',
-                padding: '1.2rem',
-                borderRadius: 12,
-                border: '1px solid var(--color-line-soft)',
-                background: 'var(--color-well)',
-              }}
-            >
-              <div className="mono faint" style={{ fontSize: '0.68rem', textTransform: 'uppercase' }}>
-                Current effect
-              </div>
-              <div style={{ fontSize: '1.5rem', fontWeight: 700 }}>
+            <div className="tile effect-hero">
+              <div className="mono faint micro">Current effect</div>
+              <div className="stat-xl">
                 {currentSimpleEffect?.name ?? activeEffect?.name ?? `Effect #${rgbState.effectId}`}
               </div>
-              <div className="mono muted" style={{ fontSize: '0.72rem' }}>
+              <div className="mono muted micro">
                 ID {rgbState.effectId} · {rgbState.colorful ? 'spectrum' : 'single colour'}
               </div>
             </div>
             <div className="row">
-              <button type="button" className="btn" style={{ flex: 1 }} onClick={() => cycleEffect(-1)}>
+              <button type="button" className="btn wide" onClick={() => cycleEffect(-1)}>
                 <ChevronLeft size={16} strokeWidth={1.8} />
                 Previous
               </button>
-              <button
-                type="button"
-                className="btn primary"
-                style={{ flex: 1 }}
-                onClick={() => cycleEffect(1)}
-              >
+              <button type="button" className="btn primary wide" onClick={() => cycleEffect(1)}>
                 Next
                 <ChevronRight size={16} strokeWidth={1.8} />
               </button>
@@ -242,7 +227,7 @@ export const LightingPage: React.FC<LightingPageProps> = ({ isConnected, linkKin
                 <output>Level {rgbState.speed + 1}/5</output>
               </div>
             </div>
-            <p className="muted" style={{ fontSize: '0.76rem', margin: 0 }}>
+            <p className="muted body-xs no-margin">
               Changes apply to the current hardware effect. Connect over USB for software
               animations and the painter.
             </p>
@@ -300,7 +285,7 @@ export const LightingPage: React.FC<LightingPageProps> = ({ isConnected, linkKin
             </section>
 
             <div className="stack">
-              <section className="stage" style={{ padding: '0.6rem' }}>
+              <section className="stage compact">
                 <KeyboardCanvas animate appearance="lighting" />
               </section>
 
@@ -342,10 +327,10 @@ export const LightingPage: React.FC<LightingPageProps> = ({ isConnected, linkKin
                   </div>
                 </div>
 
-                <div className="row between" style={{ paddingTop: '0.4rem', borderTop: '1px solid var(--color-line-soft)' }}>
+                <div className="row between divider-top">
                   <div>
-                    <div style={{ fontSize: '0.82rem', fontWeight: 600 }}>Spectrum</div>
-                    <div className="muted" style={{ fontSize: '0.74rem' }}>
+                    <div className="body-copy strong">Spectrum</div>
+                    <div className="muted body-xs">
                       {activeEffect?.hasColor === false
                         ? 'This effect is fixed to rainbow colours.'
                         : 'Animated spectrum or a single chosen colour.'}
@@ -376,7 +361,7 @@ export const LightingPage: React.FC<LightingPageProps> = ({ isConnected, linkKin
                   <h3>Colour</h3>
                   <span className="meta">{rgbState.staticColor}</span>
                 </div>
-                <div className="row" style={{ gap: '0.45rem' }}>
+                <div className="row tight">
                   {COLOR_PRESETS.map((preset) => (
                     <button
                       key={preset.hex}
@@ -403,11 +388,10 @@ export const LightingPage: React.FC<LightingPageProps> = ({ isConnected, linkKin
                         : '#00e5ff'
                     }
                     onChange={(event) => setColor(event.target.value)}
-                    style={{ width: 38, height: 38, borderRadius: 9, border: 0, background: 'transparent' }}
+                    className="color-input"
                   />
                   <input
-                    className="input mono"
-                    style={{ maxWidth: 130 }}
+                    className="input mono color-hex"
                     value={hexInput}
                     maxLength={7}
                     onChange={(event) => {
