@@ -328,7 +328,7 @@ export function App() {
           {bluetoothState.error && (
             <div className="welcome alert">
               <div>
-                <h2>Bluetooth battery</h2>
+                <h2>Bluetooth</h2>
                 <p>{bluetoothState.error}</p>
               </div>
               <button

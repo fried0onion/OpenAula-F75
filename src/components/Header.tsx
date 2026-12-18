@@ -91,7 +91,7 @@ export const Header: React.FC<HeaderProps> = ({
             </div>
           )}
           {batteryLevel !== null && !batteryCharging && (
-            <div title={batteryIsBluetooth ? 'Bluetooth battery (read-only)' : 'Battery level'}>
+            <div title={batteryIsBluetooth ? 'Bluetooth (read-only)' : 'Battery level'}>
               {batteryIsBluetooth && (
                 <span className="mono micro">
                   BT
@@ -121,33 +121,36 @@ export const Header: React.FC<HeaderProps> = ({
 
         <ThemeToggle />
 
-        {bluetooth.supported &&
-          (bluetooth.isConnected ? (
-            <button
-              type="button"
-              className="btn"
-              onClick={onDisconnectBluetooth}
-              title="Disconnect Bluetooth battery"
-            >
-              <Bluetooth size={15} strokeWidth={1.8} />
-              <span className="connect-label">
-                {btBatteryLevel !== null ? `BT ${btBatteryLevel}%` : 'Bluetooth'}
-              </span>
-            </button>
-          ) : (
-            <button
-              type="button"
-              className="btn"
-              onClick={onConnectBluetooth}
-              disabled={bluetooth.isConnecting}
-              title="Connect Bluetooth battery (read-only, no RGB or keyboard writes)"
-            >
-              <Bluetooth size={15} strokeWidth={1.8} />
-              <span className="connect-label">
-                {bluetooth.isConnecting ? 'Connecting…' : 'Bluetooth'}
-              </span>
-            </button>
-          ))}
+        {bluetooth.isConnected ? (
+          <button
+            type="button"
+            className="btn"
+            onClick={onDisconnectBluetooth}
+            title="Disconnect Bluetooth"
+          >
+            <Bluetooth size={15} strokeWidth={1.8} />
+            <span className="connect-label">
+              {btBatteryLevel !== null ? `BT ${btBatteryLevel}%` : 'Bluetooth'}
+            </span>
+          </button>
+        ) : (
+          <button
+            type="button"
+            className="btn"
+            onClick={onConnectBluetooth}
+            disabled={bluetooth.isConnecting}
+            title={
+              bluetooth.supported
+                ? 'Connect Bluetooth (read-only, no RGB or keyboard writes)'
+                : 'Web Bluetooth is not available in this browser. Use Chrome, Edge or Opera over HTTPS or localhost.'
+            }
+          >
+            <Bluetooth size={15} strokeWidth={1.8} />
+            <span className="connect-label">
+              {bluetooth.isConnecting ? 'Connecting…' : 'Bluetooth'}
+            </span>
+          </button>
+        )}
 
         {isConnected ? (
           <button type="button" className="btn" onClick={onDisconnect} title="Disconnect the keyboard">

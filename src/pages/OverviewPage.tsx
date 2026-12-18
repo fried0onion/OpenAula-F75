@@ -66,18 +66,20 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
               <Usb size={15} strokeWidth={1.8} />
               {isConnecting ? 'Opening picker…' : 'Connect keyboard'}
             </button>
-            {bluetoothState.supported && (
-              <button
-                type="button"
-                className="btn"
-                onClick={onConnectBluetooth}
-                disabled={bluetoothState.isConnecting}
-                title="Read battery over Bluetooth (read-only)"
-              >
-                <Bluetooth size={15} strokeWidth={1.8} />
-                {bluetoothState.isConnecting ? 'Opening chooser…' : 'Bluetooth battery'}
-              </button>
-            )}
+            <button
+              type="button"
+              className="btn"
+              onClick={onConnectBluetooth}
+              disabled={bluetoothState.isConnecting}
+              title={
+                bluetoothState.supported
+                  ? 'Read battery over Bluetooth (read-only)'
+                  : 'Web Bluetooth is not available in this browser. Use Chrome, Edge or Opera over HTTPS or localhost.'
+              }
+            >
+              <Bluetooth size={15} strokeWidth={1.8} />
+              {bluetoothState.isConnecting ? 'Opening chooser…' : 'Bluetooth'}
+            </button>
           </div>
         </section>
       )}
@@ -145,9 +147,9 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
               : hidBatteryLevel !== null
                 ? 'Wireless battery level.'
                 : btBatteryLevel !== null
-                  ? 'Bluetooth battery level (read-only).'
+                  ? 'Bluetooth level (read-only).'
                   : bluetoothState.isConnected
-                    ? 'Waiting for a Bluetooth battery notification…'
+                    ? 'Waiting for a Bluetooth notification…'
                     : isConnected
                       ? 'Battery level unavailable on this link.'
                       : 'Connect over 2.4 GHz or Bluetooth to read the battery.'}
@@ -188,8 +190,8 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
               ? `${modifiedCount} remapped this session`
               : bluetoothOnly
                 ? btBatteryLevel !== null
-                  ? `Bluetooth battery ${btBatteryLevel}%`
-                  : 'Bluetooth battery pending'
+                  ? `Bluetooth ${btBatteryLevel}%`
+                  : 'Bluetooth pending'
                 : 'no device open'}
           </div>
         </div>

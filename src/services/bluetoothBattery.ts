@@ -203,7 +203,7 @@ class BluetoothBatteryService {
           ? null
           : err instanceof Error
             ? err.message
-            : 'Could not read the Bluetooth battery service.',
+            : 'Could not read the Bluetooth service.',
       });
     }
   }
